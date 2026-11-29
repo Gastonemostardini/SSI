@@ -1,3 +1,59 @@
 \section{Signal: lo scambio dei messaggi}\label{sec:ScambioMessaggi}
 
-% TODO: Double Ratchet, cifratura AEAD, verifica dei safety number, cenno a gruppi e post-quantum.
+Se Alice e Bob usassero la chiave SK (\cref{sec:AccordoChiavi}) per l'intera conversazione, a chi la rubasse basterebbe per leggere tutti i messaggi, passati e futuri.
+Signal cambia quindi chiave a ogni messaggio, con l'algoritmo \emph{Double Ratchet}~\cite{doubleratchet}.
+
+\subsection{Il Double Ratchet}\label{subsec:doubleratchet}
+Un \emph{ratchet} è un meccanismo che avanza in un solo verso: avanza, ma non torna indietro.
+Qui ce ne sono due.
+
+Il primo scatta a ogni messaggio.
+Una funzione di derivazione (KDF), impossibile da invertire, trasforma la chiave corrente in due chiavi nuove: una cifra il messaggio e viene subito cancellata, l'altra prende il posto di quella corrente (\cref{fig:ratchet}).
+Chi oggi copia le chiavi da un telefono non può quindi risalire a quelle di ieri (\emph{forward secrecy}), ma può calcolare tutte quelle di domani.
+
+Per questo esiste il secondo \emph{ratchet}.
+Ogni messaggio porta con sé una nuova chiave pubblica e, quando la conversazione cambia verso, un nuovo scambio Diffie-Hellman rimescola le chiavi in uso.
+L'attaccante non conosce le nuove chiavi private e perde quindi l'accesso ai messaggi successivi.
+Questa proprietà, detta \emph{post-compromise security}, è garantita contro un avversario passivo, che dopo la compromissione si limiti a osservare il traffico~\cite{doubleratchet}.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      node distance=5mm and 7mm, font=\footnotesize, >=Stealth,
+      key/.style={draw, rounded corners=2pt, minimum height=6mm, minimum width=11mm},
+      kdf/.style={draw, fill=black!10, minimum height=6mm, minimum width=9mm},
+      msg/.style={draw, dashed, rounded corners=2pt, minimum height=6mm, minimum width=11mm}]
+    \node[key] (c0) {$C_0$};
+    \node[kdf, right=of c0] (k1) {KDF};
+    \node[key, right=of k1] (c1) {$C_1$};
+    \node[kdf, right=of c1] (k2) {KDF};
+    \node[key, right=of k2] (c2) {$C_2$};
+    \node[msg, below=of k1] (m1) {$M_1$};
+    \node[msg, below=of k2] (m2) {$M_2$};
+    \draw[->] (c0) -- (k1);
+    \draw[->] (k1) -- (c1);
+    \draw[->] (c1) -- (k2);
+    \draw[->] (k2) -- (c2);
+    \draw[->] (k1) -- (m1);
+    \draw[->] (k2) -- (m2);
+  \end{tikzpicture}
+  \caption{Il primo \emph{ratchet}: da ogni chiave $C_i$ la KDF ricava la chiave $M_{i+1}$, che cifra un solo messaggio e viene cancellata, e la chiave successiva $C_{i+1}$. Le frecce non si possono percorrere al contrario.}
+  \label{fig:ratchet}
+\end{figure}
+
+\subsection{La cifratura di ogni messaggio}
+Ciascuna chiave alimenta uno schema AEAD (\cref{sec:Introduzione}), che cifra il testo e vi allega un tag capace di rivelare qualunque modifica.
+L'intestazione, con la nuova chiave pubblica e un numero progressivo che permette di riordinare i messaggi, viaggia in chiaro ma è coperta dal tag.
+
+\subsection{I \emph{safety number}}
+Resta da controllare che la chiave di identità ricevuta dal server sia davvero dell'interlocutore (\cref{sec:server}).
+Signal riassume perciò le chiavi di identità dei due utenti in un \emph{safety number} di 60 cifre, mostrato anche come QR code~\cite{signalsafetynumber}: se confrontandolo di persona coincide, nessuno si è messo in mezzo.
+Il numero cambia quando un contatto reinstalla l'app o cambia telefono: l'avviso merita una nuova verifica, non un tocco distratto su ``OK''.
+
+\subsection{Gruppi e post-quantum}
+Nei gruppi, per non cifrare ogni messaggio separatamente per ciascun membro, ogni partecipante consegna agli altri, attraverso i canali a due già protetti, una propria \emph{sender key}, con cui poi cifra una volta sola per tutti~\cite{whatsappwhitepaper}.
+
+PQXDH, infine, protegge dal calcolo quantistico solo l'avvio della sessione (\cref{sec:pqxdh}).
+Le chiavi successive nascono dal secondo \emph{ratchet}, che si basa su Diffie-Hellman: un calcolatore quantistico potrebbe quindi vanificare la \emph{post-compromise security}.
+Nel 2025 Signal ha perciò affiancato ai due \emph{ratchet} un terzo, lo \emph{Sparse Post-Quantum Ratchet}, basato sul meccanismo post-quantistico ML-KEM, erede standardizzato di Kyber~\cite{signalspqr}.
+Il risultato viene mescolato alle chiavi del Double Ratchet, e l'insieme prende il nome di \emph{Triple Ratchet}: come in PQXDH, un attaccante dovrebbe rompere entrambi i meccanismi.
