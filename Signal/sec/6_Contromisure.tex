@@ -1,35 +1,27 @@
 \section{Contromisure e conclusioni}\label{sec:Contromisure}
 
-Gli attacchi descritti nella \cref{sec:AggirareCrittografia} non rompono il protocollo: sfruttano i backup, il dispositivo, la procedura di collegamento e gli errori di chi usa l'applicazione. Le contromisure vanno cercate negli stessi punti, sia dal lato dell'utente sia dal lato di chi progetta il servizio.
-
 \subsection{Buone pratiche per l'utente}
 
-A ciascun attacco del capitolo precedente corrisponde una precauzione.
+\paragraph{Backup.} Su iPhone conviene attivare la Protezione avanzata dei dati, dove disponibile. I backup di Signal sono cifrati con una chiave di recupero di 64 caratteri generata sul telefono e mai inviata al servizio; se la chiave va persa, i messaggi non si possono recuperare~\cite{cap6_signal_backup}.
 
-\paragraph{Backup.} Un backup caricato su un cloud che non lo cifra end-to-end può essere letto dal fornitore~\cite{greenIcloudBackup}. Su iPhone conviene quindi attivare la Protezione avanzata dei dati. Signal offre backup cifrati con una chiave di recupero di 64 caratteri, generata sul telefono e mai inviata al servizio: se la chiave va persa, nemmeno Signal può recuperare i messaggi~\cite{cap6_signal_backup}.
+\paragraph{Dispositivo.} Aggiornare sistema operativo e app chiude le vulnerabilità note. Sono utili anche un codice di sblocco lungo e nascondere il testo dei messaggi nelle notifiche sulla schermata di blocco.
 
-\paragraph{Dispositivo.} Contro uno spyware come Pegasus~\cite{eprsPegasus} l'utente ha pochi strumenti, ma aggiornare sistema operativo e applicazioni chiude le vulnerabilità già note. Restano utili un codice di sblocco lungo (la biometria è più comoda, non più sicura) e l'opzione che nasconde il testo dei messaggi nelle notifiche sulla schermata di blocco.
+\paragraph{Dispositivi collegati.} Non bisogna scansionare codici QR ricevuti da altri, e conviene controllare periodicamente l'elenco dei dispositivi collegati, rimuovendo quelli sconosciuti~\cite{cap6_signal_devices}.
 
-\paragraph{Dispositivi collegati.} Le campagne descritte nella \cref{sec:AggirareCrittografia}~\cite{blackberryDeviceLinking,gtigSignal} funzionano solo se la vittima approva il collegamento. Non bisogna quindi scansionare codici QR né inserire codici di collegamento ricevuti da altri, e conviene controllare periodicamente l'elenco dei dispositivi collegati, in Signal come in WhatsApp, rimuovendo quelli che non si riconoscono~\cite{cap6_signal_devices}.
-
-\paragraph{Partecipanti.} Il caso Signalgate mostra che la cifratura protegge la conversazione solo verso chi non ne fa parte~\cite{guardianSignalLeak}. Prima di condividere informazioni delicate in un gruppo va controllato l'elenco dei membri; con i singoli contatti, i \emph{safety number} (\cref{sec:ScambioMessaggi}) vanno confrontati di persona o su un canale diverso~\cite{signalsafetynumber}.
+\paragraph{Partecipanti.} Prima di condividere informazioni delicate in un gruppo va controllato chi ne fa parte. Con i singoli contatti si possono confrontare i \emph{safety number} di persona~\cite{signalsafetynumber}.
 
 \subsection{Minimizzare i metadati}
 
-Nessuna di queste precauzioni riduce i metadati, che dipendono da come è progettato il servizio. Il GDPR richiede che i dati personali siano ``adeguati, pertinenti e limitati a quanto necessario'' (art.~5, par.~1, lett.~c) e che la loro protezione sia prevista fin dalla progettazione (art.~25)~\cite{cap6_gdpr}. Un dato che il server non raccoglie non può essere sottratto in un attacco né consegnato su richiesta di un'autorità.
-
-Signal applica questo principio: dalle risposte alle citazioni in giudizio risulta che conserva solo la data di creazione dell'account e quella dell'ultimo accesso~\cite{signalsubpoena}, e con il \emph{sealed sender} consegna i messaggi senza sapere chi li ha inviati~\cite{signalsealed}. Come visto nella \cref{sec:Metadati}, però, la protezione è parziale: il server conosce comunque il destinatario e l'indirizzo IP, e correlando il traffico può ricostruire in parte chi comunica con chi.
+I metadati dipendono da come è progettato il servizio. Il GDPR richiede che i dati personali siano ``adeguati, pertinenti e limitati a quanto necessario'' (art.~5, par.~1, lett.~c) e che la protezione sia prevista fin dalla progettazione (art.~25)~\cite{cap6_gdpr}. Un dato non raccolto non può essere rubato né consegnato alle autorità. Signal segue questo principio, anche se, come visto nella \cref{sec:Metadati}, la protezione non è completa.
 
 \subsection{Il dibattito europeo: Chat Control}
 
-Nel 2022 la Commissione europea ha proposto un regolamento per prevenire e contrastare gli abusi sessuali sui minori online, noto come \emph{Chat Control}. Nella versione originale le autorità avrebbero potuto ordinare ai fornitori di cercare materiale pedopornografico (CSAM) anche nelle conversazioni private~\cite{cap6_chat_control_proposal}.
+Nel 2022 la Commissione europea ha proposto un regolamento contro gli abusi sessuali sui minori online, chiamato \emph{Chat Control}, che permetteva di obbligare i fornitori a cercare materiale pedopornografico (CSAM) anche nelle chat private~\cite{cap6_chat_control_proposal}. Con la E2EE questo è possibile solo analizzando i messaggi sul telefono prima della cifratura (\emph{client-side scanning}), cioè aggirando la cifratura come fa uno spyware.
 
-Il problema riguarda la crittografia end-to-end: il server non vede il contenuto, quindi l'unico modo per analizzarlo è farlo sul telefono, prima della cifratura o dopo la decifratura (\emph{client-side scanning}). Gli algoritmi resterebbero intatti, ma sul dispositivo girerebbe un componente che legge i messaggi per conto di terzi. È lo stesso principio dello spyware visto nella \cref{sec:AggirareCrittografia}: la cifratura non viene rotta, ma aggirata a uno degli estremi.
-
-Il regolamento definitivo è ancora in discussione tra Parlamento e Consiglio~\cite{cap6_eu_negotiations}. Nel frattempo vale un regime provvisorio che consente la scansione solo su base volontaria. Il precedente regolamento provvisorio è scaduto il 3 aprile 2026 senza essere prorogato; il Regolamento (UE) 2026/1881, in vigore dal 31 luglio 2026 al 3 aprile 2028, ha ripristinato la deroga, ma su richiesta del Parlamento esclude esplicitamente le comunicazioni cifrate end-to-end~\cite{cap6_council_2026,cap6_eu_2026}.
+Il testo definitivo è ancora in discussione tra Parlamento e Consiglio~\cite{cap6_eu_negotiations}. Nel frattempo il Regolamento (UE) 2026/1881, in vigore dal 31 luglio 2026 al 3 aprile 2028, permette ai fornitori controlli solo volontari ed esclude esplicitamente le comunicazioni cifrate end-to-end. Il regolamento provvisorio precedente era scaduto il 3 aprile 2026~\cite{cap6_council_2026,cap6_eu_2026}.
 
 \subsection{Conclusioni}
 
-Signal mostra che è possibile costruire un sistema in cui solo i partecipanti possiedono le chiavi. PQXDH avvia la sessione resistendo anche a un futuro attaccante quantistico, mentre il Double Ratchet, oggi affiancato dal ratchet post-quantistico SPQR, garantisce \emph{forward secrecy} e \emph{post-compromise security}~\cite{pqxdh,doubleratchet,signalspqr}.
+Signal dimostra che si può costruire un sistema in cui le chiavi sono note solo ai partecipanti. PQXDH protegge l'avvio della sessione anche da attacchi quantistici, e il Double Ratchet, affiancato da SPQR, garantisce \emph{forward secrecy} e \emph{post-compromise security}~\cite{pqxdh,doubleratchet,signalspqr}.
 
-I capitoli~\ref{sec:Metadati} e~\ref{sec:AggirareCrittografia} hanno però mostrato che il contenuto dei messaggi è solo una parte della comunicazione. Metadati, backup, dispositivi compromessi ed errori umani possono esporre una conversazione senza toccare la crittografia. La cifratura end-to-end resta necessaria, ma la privacy dipende anche da quanti dati raccoglie il servizio, da come è protetto il telefono e da chi viene ammesso nella conversazione. Per violare la privacy di una persona spesso non serve rompere la crittografia: basta osservare ciò che la circonda, compromettere il suo dispositivo o sfruttare un suo errore.
+Una conversazione può però essere esposta anche senza attaccare la crittografia, attraverso metadati, backup, dispositivi compromessi o errori degli utenti. La cifratura end-to-end è necessaria, ma la privacy dipende anche dai dati che il servizio raccoglie e da come vengono usati i dispositivi.

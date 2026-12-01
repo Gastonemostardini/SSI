@@ -1,20 +1,13 @@
 \section{Signal: lo scambio dei messaggi}\label{sec:ScambioMessaggi}
 
-Se Alice e Bob usassero la chiave SK (\cref{sec:AccordoChiavi}) per l'intera conversazione, a chi la rubasse basterebbe per leggere tutti i messaggi, passati e futuri.
-Signal cambia quindi chiave a ogni messaggio, con l'algoritmo \emph{Double Ratchet}~\cite{doubleratchet}.
+Se Alice e Bob usassero SK per tutta la conversazione, chi la rubasse potrebbe leggere tutti i messaggi. Signal cambia quindi chiave a ogni messaggio con l'algoritmo \emph{Double Ratchet}~\cite{doubleratchet}.
 
 \subsection{Il Double Ratchet}\label{subsec:doubleratchet}
-Un \emph{ratchet} è un meccanismo che avanza in un solo verso: avanza, ma non torna indietro.
-Qui ce ne sono due.
+Un \emph{ratchet} è un meccanismo che avanza in un solo verso. Il Double Ratchet ne usa due.
 
-Il primo scatta a ogni messaggio.
-Una funzione di derivazione (KDF), impossibile da invertire, trasforma la chiave corrente in due chiavi nuove: una cifra il messaggio e viene subito cancellata, l'altra prende il posto di quella corrente (\cref{fig:ratchet}).
-Chi oggi copia le chiavi da un telefono non può quindi risalire a quelle di ieri (\emph{forward secrecy}), ma può calcolare tutte quelle di domani.
+Il primo scatta a ogni messaggio. Una KDF non invertibile trasforma la chiave corrente in due chiavi nuove: una cifra il messaggio e viene cancellata, l'altra sostituisce quella corrente (\cref{fig:ratchet}). Chi copia oggi le chiavi da un telefono non può risalire a quelle precedenti (\emph{forward secrecy}), ma può calcolare tutte le successive.
 
-Per questo esiste il secondo \emph{ratchet}.
-Ogni messaggio porta con sé la chiave pubblica di \emph{ratchet} del mittente. Quando la conversazione cambia verso, chi risponde genera una nuova coppia di chiavi e un nuovo scambio Diffie-Hellman rimescola le chiavi in uso.
-L'attaccante non conosce le nuove chiavi private e perde quindi l'accesso ai messaggi successivi.
-Questa proprietà, detta \emph{post-compromise security}, è garantita contro un avversario passivo, che dopo la compromissione si limiti a osservare il traffico~\cite{doubleratchet}.
+Per questo c'è il secondo \emph{ratchet}. Ogni messaggio contiene la chiave pubblica di \emph{ratchet} del mittente, e quando la conversazione cambia verso chi risponde genera una nuova coppia di chiavi. Il nuovo scambio Diffie-Hellman rinnova le chiavi in uso e l'attaccante, che non conosce le nuove chiavi private, perde l'accesso ai messaggi successivi. Questa proprietà si chiama \emph{post-compromise security} ed è garantita contro un avversario passivo~\cite{doubleratchet}.
 
 \begin{figure}[t]
   \centering
@@ -42,18 +35,12 @@ Questa proprietà, detta \emph{post-compromise security}, è garantita contro un
 \end{figure}
 
 \subsection{La cifratura di ogni messaggio}
-Ciascuna chiave alimenta uno schema AEAD (\cref{sec:Introduzione}), che cifra il testo e vi allega un tag capace di rivelare qualunque modifica.
-L'intestazione, con la nuova chiave pubblica e un numero progressivo che permette di riordinare i messaggi, viaggia in chiaro ma è coperta dal tag.
+Ogni chiave di messaggio alimenta uno schema AEAD (\cref{sec:Introduzione}). L'intestazione, che contiene la chiave pubblica di \emph{ratchet} e un numero progressivo per riordinare i messaggi, viaggia in chiaro ma è protetta dal tag.
 
 \subsection{I \emph{safety number}}
-Resta da controllare che la chiave di identità ricevuta dal server sia davvero dell'interlocutore (\cref{sec:server}).
-Signal riassume perciò le chiavi di identità dei due utenti in un \emph{safety number} di 60 cifre, mostrato anche come QR code~\cite{signalsafetynumber}: se confrontandolo di persona coincide, nessuno si è messo in mezzo.
-Il numero cambia quando un contatto reinstalla l'app o cambia telefono: l'avviso merita una nuova verifica, non un tocco distratto su ``OK''.
+Per verificare che la chiave di identità ricevuta dal server sia davvero dell'interlocutore (\cref{sec:server}), Signal mostra un \emph{safety number} di 60 cifre, anche in forma di QR code, calcolato dalle chiavi di identità dei due utenti. Se confrontandolo di persona coincide, nessuno si è inserito nella comunicazione~\cite{signalsafetynumber}. Il numero cambia quando un contatto reinstalla l'app o cambia telefono, e in quel caso andrebbe verificato di nuovo.
 
 \subsection{Gruppi e post-quantum}
-Nei gruppi, per non cifrare ogni messaggio separatamente per ciascun membro, si può usare lo schema delle \emph{sender key}, descritto in dettaglio nel white paper di WhatsApp: ogni partecipante consegna agli altri, attraverso i canali a due già protetti, una propria \emph{sender key}, con cui poi cifra una volta sola per tutti~\cite{whatsappwhitepaper}. Signal, inoltre, conserva sul server l'elenco dei membri di un gruppo solo in forma cifrata, così che il servizio non sappia chi ne fa parte~\cite{signalprivategroups}.
+Nei gruppi si può usare lo schema delle \emph{sender key}, descritto nel white paper di WhatsApp. Ogni partecipante invia agli altri, sui canali a due già protetti, una propria chiave con cui poi cifra ogni messaggio una sola volta per tutti~\cite{whatsappwhitepaper}. Signal conserva inoltre sul server l'elenco dei membri solo in forma cifrata~\cite{signalprivategroups}.
 
-PQXDH, infine, protegge dal calcolo quantistico solo l'avvio della sessione (\cref{sec:pqxdh}).
-Le chiavi successive nascono dal secondo \emph{ratchet}, che si basa su Diffie-Hellman: un calcolatore quantistico potrebbe quindi vanificare la \emph{post-compromise security}.
-Nel 2025 Signal ha perciò affiancato ai due \emph{ratchet} un terzo, lo \emph{Sparse Post-Quantum Ratchet}, basato sul meccanismo post-quantistico ML-KEM, erede standardizzato di Kyber~\cite{signalspqr}.
-Il risultato viene mescolato alle chiavi del Double Ratchet, e l'insieme prende il nome di \emph{Triple Ratchet}: come in PQXDH, un attaccante dovrebbe rompere entrambi i meccanismi.
+PQXDH protegge dal calcolo quantistico solo l'avvio della sessione (\cref{sec:pqxdh}), mentre il secondo \emph{ratchet} si basa ancora su Diffie-Hellman. Nel 2025 Signal ha quindi aggiunto un terzo \emph{ratchet}, lo \emph{Sparse Post-Quantum Ratchet} (SPQR), basato su ML-KEM, la versione standardizzata di Kyber. Il suo risultato viene combinato con le chiavi del Double Ratchet nel cosiddetto \emph{Triple Ratchet}, che un attaccante può rompere solo rompendo entrambi i meccanismi~\cite{signalspqr}.

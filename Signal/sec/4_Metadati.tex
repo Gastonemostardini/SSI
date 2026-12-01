@@ -2,13 +2,7 @@
 
 \subsection{Asset, propriet\`a e minacce}
 
-La crittografia end-to-end protegge il \emph{contenuto} di un messaggio, ma
-non il fatto che la comunicazione avvenga. Per recapitare un messaggio il
-servizio deve sapere almeno a chi consegnarlo, e questa esigenza di
-instradamento lascia una scia di informazioni, i \emph{metadati}, che
-nessun cifrario applicato al testo pu\`o nascondere del tutto. Nel linguaggio
-del Cyber Risk Management, l'asset da proteggere non \`e pi\`u solo il testo
-dei messaggi, ma la \emph{relazione} tra le persone che comunicano.
+La crittografia end-to-end protegge il \emph{contenuto} di un messaggio, ma non il fatto che la comunicazione avvenga. Per consegnare un messaggio il servizio deve sapere almeno a chi è destinato, e queste informazioni, i \emph{metadati}, non vengono cifrate. In termini di Cyber Risk Management, l'asset da proteggere non è solo il testo, ma anche la \emph{relazione} tra le persone che comunicano (\cref{tab:crm}).
 
 \begin{table}[ht]
 \centering
@@ -30,77 +24,27 @@ Posizione & No & Correlazione IP \\
 
 \subsection{Che cosa resta visibile}
 
-Anche con il protocollo descritto nei capitoli precedenti, in un servizio di
-messaggistica tipico l'infrastruttura e chi la osserva possono vedere i dati
-elencati sotto. Quanti di questi siano davvero raccolti dipende dal
-servizio: Signal, come si vedrà, ne nasconde o ne scarta una parte.
-
+In un servizio di messaggistica tipico il server può vedere:
 \begin{itemize}
-  \item \textbf{identificativi}: numero di telefono (o altro identificatore
-        di account) di mittente e destinatario;
-  \item \textbf{dati temporali}: orario, frequenza e durata degli scambi,
-        orari di connessione e di ultimo accesso;
-  \item \textbf{dati di rete}: indirizzo IP, quindi posizione approssimativa
-        e provider;
-  \item \textbf{dati sul messaggio}: dimensione approssimativa, presenza di
-        allegati, appartenenza a un gruppo e sua composizione;
-  \item \textbf{dati sul dispositivo}: modello, sistema operativo, versione
-        dell'app, token per le notifiche push.
+  \item numero di telefono o identificativo di mittente e destinatario;
+  \item orario, frequenza e durata degli scambi, ultimo accesso;
+  \item indirizzo IP, e quindi posizione approssimativa;
+  \item dimensione dei messaggi, allegati, composizione dei gruppi;
+  \item modello del dispositivo, sistema operativo, versione dell'app.
 \end{itemize}
+Quanti di questi dati vengano davvero raccolti dipende dal servizio.
 
 \subsection{Perch\'e i metadati sono pericolosi}
 
-I metadati sono pi\`u facili da raccogliere e analizzare del contenuto:
-sono strutturati, non richiedono di rompere alcuna cifratura e si prestano
-a elaborazione automatica su larga scala. Messi insieme, rivelano molto.
-Uno studio dell'Universit\`a di Stanford sui soli metadati telefonici ha
-mostrato che \`e possibile inferire informazioni sensibili, come condizioni
-di salute o convinzioni personali, dai numeri chiamati e dalla loro
-frequenza~\cite{mayer2016metadata}. Il grafo dei contatti rivela inoltre chi
-conosce chi, e un cambiamento improvviso dei pattern di comunicazione pu\`o
-segnalare eventi della vita di una persona. Il peso di questa informazione
-\`e riconosciuto anche in ambito operativo: l'ex direttore di NSA e CIA
-Michael Hayden ha affermato pubblicamente che gli Stati Uniti
-``uccidono persone sulla base dei metadati''~\cite{cole2014}. Per un giornalista, un attivista o una fonte
-riservata, l'impatto \`e concreto: basta dimostrare un contatto per
-comprometterne l'anonimato, senza leggere una sola parola.
+I metadati sono strutturati e si possono analizzare automaticamente su larga scala, senza rompere alcuna cifratura. Uno studio di Stanford ha mostrato che dai soli metadati telefonici si possono dedurre informazioni sensibili, come condizioni di salute o convinzioni religiose~\cite{mayer2016metadata}. L'ex direttore di NSA e CIA Michael Hayden ha dichiarato che gli Stati Uniti ``uccidono persone sulla base dei metadati''~\cite{cole2014}. Per una fonte giornalistica, dimostrare un contatto basta a perdere l'anonimato.
 
 \subsection{Signal e WhatsApp a confronto}
 
-Pur usando lo stesso protocollo crittografico per i contenuti, le due app
-trattano i metadati in modo molto diverso, per ragioni tecniche e di
-modello di business.
-
 \paragraph{Signal.}
-Il servizio \`e gestito da un'organizzazione non profit e raccoglie
-volutamente pochissimo: nelle risposte a citazioni in giudizio rese
-pubbliche, le uniche informazioni disponibili su un utente erano la data di
-creazione dell'account e l'ultimo accesso~\cite{signalsubpoena}. A livello di protocollo, la funzione
-\emph{sealed sender} inserisce l'identit\`a del mittente \emph{all'interno}
-della parte cifrata del messaggio, cos\`i che il server possa consegnarlo
-senza sapere da quale account provenga~\cite{signalsealed}. Questa protezione riguarda l'account, non la rete: il server
-conosce comunque l'account del destinatario e vede l'indirizzo IP da cui
-arriva la connessione. L'IP non coincide con l'identit\`a dell'account, ma
-rivela la posizione approssimativa e, incrociato con altri dati, pu\`o
-ricondurre allo stesso utente. Uno studio accademico ha infatti mostrato
-che un server malevolo in grado di correlare il traffico pu\`o ricostruire
-in parte chi comunica con chi~\cite{martiny2021sealed}. Anche i gruppi sono
-protetti: il server conserva l'elenco dei membri solo in forma
-cifrata~\cite{signalprivategroups}. Dal 2024 \`e inoltre possibile usare un
-nome utente al posto del numero di telefono come identificativo visibile
-agli altri, anche se il numero resta necessario per
-registrarsi~\cite{signalusernames}.
+Signal è gestito da un'organizzazione non profit e raccoglie pochissimi dati. Nelle risposte pubbliche a citazioni in giudizio, le uniche informazioni fornite su un utente erano la data di creazione dell'account e l'ultimo accesso~\cite{signalsubpoena}. Con il \emph{sealed sender} l'identità del mittente viene inserita nella parte cifrata del messaggio, così il server lo consegna senza sapere chi lo ha inviato~\cite{signalsealed}. Il server vede comunque destinatario e indirizzo IP, e uno studio ha mostrato che correlando il traffico può ricostruire in parte chi comunica con chi~\cite{martiny2021sealed}. L'elenco dei membri dei gruppi è conservato solo in forma cifrata~\cite{signalprivategroups}. Dal 2024 si può mostrare agli altri un nome utente al posto del numero, che resta però necessario per registrarsi~\cite{signalusernames}.
 
 \paragraph{WhatsApp.}
-WhatsApp, che usa lo stesso protocollo~\cite{whatsappwhitepaper}, appartiene a Meta
-e la sua informativa sulla privacy prevede la raccolta di numero di telefono,
-rubrica, informazioni sul dispositivo, indirizzo IP e dati di utilizzo, con
-possibile condivisione con le altre società del gruppo~\cite{whatsapppp}.
-Per quanto documentato pubblicamente, WhatsApp
-non adotta un meccanismo equivalente al sealed sender. Un'inchiesta
-giornalistica ha inoltre evidenziato che la cifratura non impedisce
-l'analisi dei messaggi segnalati dagli utenti e dei relativi
-metadati~\cite{propublica2021}.
+WhatsApp appartiene a Meta. La sua informativa prevede la raccolta di numero di telefono, rubrica, dati sul dispositivo, indirizzo IP e dati di utilizzo, che possono essere condivisi con le altre società del gruppo~\cite{whatsapppp}. Non risulta che adotti un meccanismo equivalente al sealed sender. Un'inchiesta di ProPublica ha mostrato che i messaggi segnalati dagli utenti e i relativi metadati vengono comunque analizzati~\cite{propublica2021}.
 
 \begin{table}[ht]
 \centering
