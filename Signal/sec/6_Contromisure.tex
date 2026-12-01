@@ -1,14 +1,16 @@
 \section{Contromisure e conclusioni}\label{sec:Contromisure}
 
+Gli attacchi della \cref{sec:AggirareCrittografia} non rompono il protocollo, quindi le contromisure riguardano gli stessi punti. Alcune dipendono da chi usa l'app, altre da chi progetta il servizio.
+
 \subsection{Buone pratiche per l'utente}
 
 \paragraph{Backup.} Su iPhone conviene attivare la Protezione avanzata dei dati, dove disponibile. I backup di Signal sono cifrati con una chiave di recupero di 64 caratteri generata sul telefono e mai inviata al servizio; se la chiave va persa, i messaggi non si possono recuperare~\cite{cap6_signal_backup}.
 
-\paragraph{Dispositivo.} Aggiornare sistema operativo e app chiude le vulnerabilità note. Sono utili anche un codice di sblocco lungo e nascondere il testo dei messaggi nelle notifiche sulla schermata di blocco.
+\paragraph{Dispositivo.} Contro uno spyware come Pegasus l'utente può fare poco, ma aggiornare sistema operativo e app chiude le vulnerabilità note. Sono utili anche un codice di sblocco lungo e nascondere il testo dei messaggi nelle notifiche sulla schermata di blocco. La biometria è più comoda, ma non più sicura di un buon codice.
 
-\paragraph{Dispositivi collegati.} Non bisogna scansionare codici QR ricevuti da altri, e conviene controllare periodicamente l'elenco dei dispositivi collegati, rimuovendo quelli sconosciuti~\cite{cap6_signal_devices}.
+\paragraph{Dispositivi collegati.} Gli attacchi descritti funzionano solo se è la vittima ad approvare il collegamento. Per questo non bisogna scansionare codici QR ricevuti da altri, e conviene controllare periodicamente l'elenco dei dispositivi collegati, rimuovendo quelli sconosciuti~\cite{cap6_signal_devices}.
 
-\paragraph{Partecipanti.} Prima di condividere informazioni delicate in un gruppo va controllato chi ne fa parte. Con i singoli contatti si possono confrontare i \emph{safety number} di persona~\cite{signalsafetynumber}.
+\paragraph{Partecipanti.} Prima di condividere informazioni delicate in un gruppo va controllato chi ne fa parte. Con i singoli contatti si possono confrontare i \emph{safety number} di persona o su un canale diverso da quello della conversazione~\cite{signalsafetynumber}.
 
 \subsection{Minimizzare i metadati}
 
@@ -16,9 +18,9 @@ I metadati dipendono da come è progettato il servizio. Il GDPR richiede che i d
 
 \subsection{Il dibattito europeo: Chat Control}
 
-Nel 2022 la Commissione europea ha proposto un regolamento contro gli abusi sessuali sui minori online, chiamato \emph{Chat Control}, che permetteva di obbligare i fornitori a cercare materiale pedopornografico (CSAM) anche nelle chat private~\cite{cap6_chat_control_proposal}. Con la E2EE questo è possibile solo analizzando i messaggi sul telefono prima della cifratura (\emph{client-side scanning}), cioè aggirando la cifratura come fa uno spyware.
+Nel 2022 la Commissione europea ha proposto un regolamento contro gli abusi sessuali sui minori online, chiamato \emph{Chat Control}, che permetteva di obbligare i fornitori a cercare materiale pedopornografico (CSAM) anche nelle chat private~\cite{cap6_chat_control_proposal}. Con la E2EE il server non vede il contenuto, quindi l'unico modo per analizzarlo è farlo sul telefono, prima della cifratura o dopo la decifratura (\emph{client-side scanning}). Gli algoritmi resterebbero intatti, ma sul dispositivo girerebbe un programma che legge i messaggi per conto di terzi, come fa uno spyware.
 
-Il testo definitivo è ancora in discussione tra Parlamento e Consiglio~\cite{cap6_eu_negotiations}. Nel frattempo il Regolamento (UE) 2026/1881, in vigore dal 31 luglio 2026 al 3 aprile 2028, permette ai fornitori controlli solo volontari ed esclude esplicitamente le comunicazioni cifrate end-to-end. Il regolamento provvisorio precedente era scaduto il 3 aprile 2026~\cite{cap6_council_2026,cap6_eu_2026}.
+Il testo definitivo è ancora in discussione tra Parlamento e Consiglio~\cite{cap6_eu_negotiations}. Nel frattempo il Regolamento (UE) 2026/1881, in vigore dal 31 luglio 2026 al 3 aprile 2028, permette ai fornitori controlli solo volontari. Su richiesta del Parlamento, il regolamento esclude esplicitamente le comunicazioni cifrate end-to-end. Il regolamento provvisorio precedente era scaduto il 3 aprile 2026 senza essere prorogato~\cite{cap6_council_2026,cap6_eu_2026}.
 
 \subsection{Conclusioni}
 

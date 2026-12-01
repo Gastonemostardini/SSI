@@ -36,9 +36,11 @@ Quanti di questi dati vengano davvero raccolti dipende dal servizio.
 
 \subsection{Perch\'e i metadati sono pericolosi}
 
-I metadati sono strutturati e si possono analizzare automaticamente su larga scala, senza rompere alcuna cifratura. Uno studio di Stanford ha mostrato che dai soli metadati telefonici si possono dedurre informazioni sensibili, come condizioni di salute o convinzioni religiose~\cite{mayer2016metadata}. L'ex direttore di NSA e CIA Michael Hayden ha dichiarato che gli Stati Uniti ``uccidono persone sulla base dei metadati''~\cite{cole2014}. Per una fonte giornalistica, dimostrare un contatto basta a perdere l'anonimato.
+I metadati sono strutturati e si possono analizzare automaticamente su larga scala, senza rompere alcuna cifratura. Uno studio di Stanford ha mostrato che dai soli metadati telefonici si possono dedurre informazioni sensibili, come condizioni di salute o convinzioni religiose~\cite{mayer2016metadata}. L'ex direttore di NSA e CIA Michael Hayden ha dichiarato che gli Stati Uniti ``uccidono persone sulla base dei metadati''~\cite{cole2014}. Il grafo dei contatti rivela chi conosce chi, e un cambiamento improvviso nelle abitudini di comunicazione può segnalare eventi importanti nella vita di una persona. Per una fonte giornalistica, dimostrare un contatto basta a perdere l'anonimato.
 
 \subsection{Signal e WhatsApp a confronto}
+
+Pur usando lo stesso protocollo, le due app trattano i metadati in modo molto diverso.
 
 \paragraph{Signal.}
 Signal è gestito da un'organizzazione non profit e raccoglie pochissimi dati. Nelle risposte pubbliche a citazioni in giudizio, le uniche informazioni fornite su un utente erano la data di creazione dell'account e l'ultimo accesso~\cite{signalsubpoena}. Con il \emph{sealed sender} l'identità del mittente viene inserita nella parte cifrata del messaggio, così il server lo consegna senza sapere chi lo ha inviato~\cite{signalsealed}. Il server vede comunque destinatario e indirizzo IP, e uno studio ha mostrato che correlando il traffico può ricostruire in parte chi comunica con chi~\cite{martiny2021sealed}. L'elenco dei membri dei gruppi è conservato solo in forma cifrata~\cite{signalprivategroups}. Dal 2024 si può mostrare agli altri un nome utente al posto del numero, che resta però necessario per registrarsi~\cite{signalusernames}.
