@@ -1,3 +1,66 @@
 \section{Contromisure e conclusioni}\label{sec:Contromisure}
 
+
+La crittografia End-to-End rappresenta uno strumento fondamentale per la protezione delle comunicazioni digitali, ma, come abbiamo visto, non costituisce una garanzia assoluta di sicurezza. La robustezza di un protocollo crittografico come Signal non è sufficiente, da sola, a proteggere l'intero sistema: la sicurezza dipende anche dai dispositivi utilizzati, dalle modalità di gestione delle chiavi, dai servizi di backup e, soprattutto, dal comportamento degli utenti.
+
+Per questo motivo, è necessario adottare una serie di contromisure che agiscano su diversi livelli.
+
+\subsection{Buone pratiche per l'utente}
+
+Dal punto di vista dell'utente, la prima misura di sicurezza consiste nel mantenere aggiornati il sistema operativo e le applicazioni di messaggistica. Gli aggiornamenti, infatti, correggono vulnerabilità che potrebbero essere sfruttate da attaccanti per ottenere l'accesso al dispositivo o alle conversazioni.
+
+Un'altra precauzione importante riguarda la protezione del dispositivo stesso. È consigliabile utilizzare un codice di sblocco robusto, attivare l'autenticazione biometrica quando disponibile e impedire l'accesso alle notifiche contenenti messaggi sensibili dalla schermata di blocco.
+
+È inoltre fondamentale prestare attenzione ai dispositivi collegati al proprio account. Nel caso di applicazioni come Signal e WhatsApp, è opportuno controllare periodicamente l'elenco delle sessioni e dei dispositivi associati, rimuovendo quelli sconosciuti o non più utilizzati. In questo modo si riduce il rischio che un soggetto non autorizzato possa accedere alle conversazioni attraverso una sessione già autenticata \cite{cap6_signal_devices}.
+
+Particolare attenzione deve essere riservata anche ai backup. Quando disponibili, è preferibile utilizzare esclusivamente soluzioni che prevedano una cifratura End-to-End e verificare che le relative chiavi di recupero siano conservate in modo sicuro. Una copia di sicurezza non adeguatamente protetta può infatti diventare un punto debole dell'intero sistema, anche quando le conversazioni originali sono correttamente cifrate. Signal, ad esempio, offre una funzionalità di backup protetta da una chiave di recupero che non viene condivisa con il servizio \cite{cap6_signal_backup}.
+
+Infine, è importante diffidare da link sospetti, richieste inattese di codici di verifica e tentativi di convincere l'utente a scansionare QR code sconosciuti. La sicurezza crittografica non può impedire a una persona di consegnare volontariamente le proprie credenziali o autorizzare inconsapevolmente un dispositivo estraneo. Anche la verifica dell'identità dell'interlocutore attraverso il confronto delle chiavi di sicurezza o la scansione di QR code deve quindi essere effettuata attraverso canali affidabili \cite{cap6_x3dh}.
+
+\subsection{La minimizzazione dei metadati in fase di progettazione}
+
+Le contromisure non devono riguardare esclusivamente il comportamento degli utenti, ma anche il modo in cui le applicazioni vengono progettate.
+
+Un principio fondamentale è quello della minimizzazione dei dati: un servizio dovrebbe raccogliere e conservare soltanto le informazioni strettamente necessarie al proprio funzionamento. Ridurre la quantità di metadati disponibili significa diminuire le informazioni che potrebbero essere esposte in caso di violazione dei server, richieste esterne o accessi non autorizzati. Questo principio è riconosciuto anche dall'articolo 5 del Regolamento generale sulla protezione dei dati (GDPR), secondo cui i dati personali devono essere adeguati, pertinenti e limitati a quanto necessario rispetto alle finalità del trattamento \cite{cap6_gdpr}.
+
+Tra le possibili strategie rientrano la riduzione dei tempi di conservazione dei dati, la limitazione delle informazioni identificative associate agli account e l'adozione di sistemi che permettano di inoltrare i messaggi senza rivelare al server informazioni non indispensabili sull'identità del mittente e dei destinatari.
+
+Un esempio significativo è rappresentato dal sistema Sealed Sender di Signal, progettato proprio per limitare la visibilità del mittente nei confronti del server. Attraverso questo meccanismo, il servizio può ricevere e inoltrare messaggi senza conoscere necessariamente l'identità del mittente, riducendo così la quantità di metadati a sua disposizione \cite{cap6_sealed_sender}.
+
+Questo approccio dimostra che la tutela della privacy non dipende soltanto dalla cifratura del contenuto dei messaggi, ma anche dalla quantità di informazioni che l'infrastruttura è in grado di osservare.
+
+L'obiettivo dovrebbe quindi essere quello di applicare il principio della privacy by design: la protezione della riservatezza deve essere integrata nell'architettura del servizio fin dalle prime fasi di progettazione, anziché essere aggiunta successivamente.
+
+\subsection{Il dibattito europeo: il caso Chat Control}
+
+Un tema particolarmente rilevante nel dibattito sulla sicurezza delle comunicazioni digitali è rappresentato dalla proposta europea nota come Chat Control, relativa alla prevenzione e alla lotta contro gli abusi sessuali sui minori online (CSAM) \cite{cap6_chat_control_proposal}.
+
+L'obiettivo della proposta è contrastare la diffusione di materiale relativo agli abusi sessuali sui minori e individuare situazioni di abuso attraverso strumenti di rilevamento dei contenuti condivisi sulle piattaforme digitali. Il problema nasce quando queste tecnologie vengono applicate anche alle comunicazioni protette dalla crittografia End-to-End.
+
+Una delle questioni più controverse riguarda infatti la possibilità di introdurre sistemi di scansione dei messaggi e dei file prima che vengano cifrati o dopo che sono stati decifrati sul dispositivo dell'utente. Un simile approccio potrebbe consentire di individuare contenuti illegali senza violare direttamente gli algoritmi crittografici, ma introdurrebbe un punto di controllo all'interno di dispositivi o applicazioni che dovrebbero garantire la riservatezza delle comunicazioni.
+
+Il dibattito contrappone quindi due esigenze fondamentali: da un lato, la necessità di proteggere i minori e contrastare reati particolarmente gravi; dall'altro, il diritto alla riservatezza e alla segretezza delle comunicazioni private.
+
+È importante precisare che, al 1° dicembre 2026, il quadro normativo europeo è ancora in evoluzione. Il Regolamento (UE) 2026/1881, entrato in vigore il 31 luglio 2026 e valido fino al 3 aprile 2028, introduce una deroga temporanea alle disposizioni sulla riservatezza delle comunicazioni elettroniche, consentendo ai fornitori di servizi interessati di utilizzare volontariamente determinate tecnologie per individuare materiale relativo agli abusi sessuali sui minori. Il regolamento esclude tuttavia esplicitamente dal proprio ambito di applicazione le comunicazioni interpersonali alle quali viene applicata la crittografia End-to-End \cite{cap6_eu_2026}.
+
+Parallelamente, il regolamento permanente è ancora oggetto di negoziazione tra Parlamento europeo e Consiglio dell'Unione Europea \cite{cap6_eu_negotiations}.
+
+Questo caso dimostra come la crittografia non sia soltanto una questione tecnica, ma anche politica e sociale. Stabilire fino a che punto sia legittimo controllare le comunicazioni private significa interrogarsi sul rapporto tra sicurezza collettiva, libertà individuale e diritto alla privacy.
+
+\subsection{Conclusioni}
+
+L'analisi del protocollo Signal ha mostrato come sia possibile realizzare sistemi di comunicazione in cui soltanto i partecipanti a una conversazione possiedono le chiavi necessarie per accedere al contenuto dei messaggi. Meccanismi come X3DH, Double Ratchet e la cifratura autenticata permettono di ottenere proprietà di sicurezza avanzate, tra cui la confidenzialità, l'integrità e la forward secrecy \cite{cap6_x3dh,cap6_double_ratchet}.
+
+Tuttavia, la protezione del contenuto non coincide necessariamente con la protezione dell'intera comunicazione. I metadati possono continuare a rivelare informazioni significative sulle relazioni, sulle abitudini e sulle attività degli utenti. Allo stesso modo, vulnerabilità dei dispositivi, spyware, backup non adeguatamente protetti e attacchi di ingegneria sociale possono compromettere la riservatezza senza dover necessariamente violare il protocollo crittografico.
+
+La sicurezza di un sistema di messaggistica deve quindi essere considerata come il risultato di più elementi: solidità degli algoritmi, corretta implementazione, protezione dei dispositivi, gestione dei metadati e consapevolezza degli utenti.
+
+In conclusione, la crittografia End-to-End rappresenta uno strumento indispensabile per la tutela della privacy nell'era digitale, ma non può essere considerata una soluzione definitiva a ogni problema di sicurezza. La sfida futura consiste nel progettare sistemi capaci di proteggere non soltanto il contenuto delle comunicazioni, ma anche le informazioni che le circondano, riducendo al minimo i dati accessibili a terzi e mantenendo un equilibrio tra sicurezza, trasparenza e diritti fondamentali.
+
+Un possibile messaggio conclusivo da sottolineare durante la presentazione:
+
+\begin{quote}
+Non è necessario rompere la crittografia per violare la privacy di una persona. Spesso è sufficiente osservare le informazioni che la circondano, compromettere il dispositivo che utilizza oppure sfruttare un suo errore. È proprio in questa distinzione che emerge il limite più importante della crittografia End-to-End.
+\end{quote}
+
 % TODO: buone pratiche per l'utente, minimizzazione dei metadati in fase di progetto, cenno al dibattito su Chat Control, conclusioni.
