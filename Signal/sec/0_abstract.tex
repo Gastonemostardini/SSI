@@ -1,3 +1,19 @@
 \begin{abstract}
-    % TODO: abstract
+% Una frase per riga: gli a capo singoli non cambiano il PDF.
+% NON lasciare righe vuote, altrimenti LaTeX inizia un nuovo paragrafo.
+%
+% --- Cos'è la E2EE e obiettivo del lavoro
+La crittografia end-to-end garantisce che solo mittente e destinatario possano leggere un messaggio.
+Questo lavoro analizza il protocollo Signal, adottato anche da WhatsApp, e ne mette in evidenza i limiti.
+%
+% --- Cap. 2-3: il protocollo
+Si descrivono l'accordo delle chiavi con X3DH e la sua evoluzione post-quantistica PQXDH,
+poi il Double Ratchet, che rinnova la chiave a ogni messaggio garantendo \emph{forward secrecy} e \emph{post-compromise security},
+e i \emph{safety number} con cui gli utenti verificano l'identità dell'interlocutore.
+%
+% --- Cap. 4: metadati
+Si mostra poi che la cifratura protegge il contenuto ma non i metadati e si analizzano gli attacchi che aggirano la crittografia senza romperla.
+%
+% --- Cap. 6: contromisure e Chat Control
+Si conclude con le contromisure per utenti e progettisti e con il dibattito europeo su Chat Control.
 \end{abstract}

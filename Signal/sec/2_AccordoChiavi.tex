@@ -40,17 +40,17 @@ $DH_3$ e $DH_4$ usano chiavi temporanee che vengono poi cancellate, per cui anch
 in futuro rubasse le chiavi di identità non potrebbe decifrare le sessioni passate
 (\emph{forward secrecy})~\cite{x3dh}. Nella terza fase Bob riceve il primo
 messaggio, contenente $IK_A$, $EK_A$ e gli identificativi delle prekey usate, ricalcola
-SK e cancella la OPK consumata~\cite{pqxdh}.
+SK e cancella la OPK consumata~\cite{x3dh}.
 
 Il protocollo garantisce inoltre la \emph{negabilità}. I messaggi non vengono firmati,
 ma autenticati con la chiave di sessione, che conoscono sia Alice sia Bob. Bob quindi
 non può dimostrare a terzi che un messaggio l'ha scritto Alice, perché avrebbe potuto
-scriverlo lui stesso.
+scriverlo lui stesso~\cite{x3dh}.
 
 \subsection{Il ruolo del server}\label{sec:server}
 
 Il server non può calcolare SK, ma può comunque interferire. Se trattenesse le OPK, la
-forward secrecy dipenderebbe soltanto dalla durata della SPK. Più grave è il caso in
+forward secrecy dipenderebbe soltanto dalla durata della SPK~\cite{x3dh}. Più grave è il caso in
 cui sostituisca le chiavi pubbliche di un utente, realizzando un attacco
 \emph{man-in-the-middle}. Per escluderlo, gli utenti devono confrontare le chiavi di
 identità tramite un canale esterno, come impronte numeriche o QR code; senza questa
