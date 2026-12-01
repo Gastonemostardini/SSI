@@ -12,7 +12,7 @@ Una funzione di derivazione (KDF), impossibile da invertire, trasforma la chiave
 Chi oggi copia le chiavi da un telefono non può quindi risalire a quelle di ieri (\emph{forward secrecy}), ma può calcolare tutte quelle di domani.
 
 Per questo esiste il secondo \emph{ratchet}.
-Ogni messaggio porta con sé una nuova chiave pubblica e, quando la conversazione cambia verso, un nuovo scambio Diffie-Hellman rimescola le chiavi in uso.
+Ogni messaggio porta con sé la chiave pubblica di \emph{ratchet} del mittente. Quando la conversazione cambia verso, chi risponde genera una nuova coppia di chiavi e un nuovo scambio Diffie-Hellman rimescola le chiavi in uso.
 L'attaccante non conosce le nuove chiavi private e perde quindi l'accesso ai messaggi successivi.
 Questa proprietà, detta \emph{post-compromise security}, è garantita contro un avversario passivo, che dopo la compromissione si limiti a osservare il traffico~\cite{doubleratchet}.
 
@@ -51,7 +51,7 @@ Signal riassume perciò le chiavi di identità dei due utenti in un \emph{safety
 Il numero cambia quando un contatto reinstalla l'app o cambia telefono: l'avviso merita una nuova verifica, non un tocco distratto su ``OK''.
 
 \subsection{Gruppi e post-quantum}
-Nei gruppi, per non cifrare ogni messaggio separatamente per ciascun membro, ogni partecipante consegna agli altri, attraverso i canali a due già protetti, una propria \emph{sender key}, con cui poi cifra una volta sola per tutti~\cite{whatsappwhitepaper}.
+Nei gruppi, per non cifrare ogni messaggio separatamente per ciascun membro, si può usare lo schema delle \emph{sender key}, descritto in dettaglio nel white paper di WhatsApp: ogni partecipante consegna agli altri, attraverso i canali a due già protetti, una propria \emph{sender key}, con cui poi cifra una volta sola per tutti~\cite{whatsappwhitepaper}. Signal, inoltre, conserva sul server l'elenco dei membri di un gruppo solo in forma cifrata, così che il servizio non sappia chi ne fa parte~\cite{signalprivategroups}.
 
 PQXDH, infine, protegge dal calcolo quantistico solo l'avvio della sessione (\cref{sec:pqxdh}).
 Le chiavi successive nascono dal secondo \emph{ratchet}, che si basa su Diffie-Hellman: un calcolatore quantistico potrebbe quindi vanificare la \emph{post-compromise security}.

@@ -1,8 +1,6 @@
 \section{Il limite dei metadati}\label{sec:Metadati}
 
-% Capitolo 4 - Il limite dei metadati
-
-\subsection{Asset, proprieta' e minacce}
+\subsection{Asset, propriet\`a e minacce}
 
 La crittografia end-to-end protegge il \emph{contenuto} di un messaggio, ma
 non il fatto che la comunicazione avvenga. Per recapitare un messaggio il
@@ -18,22 +16,24 @@ dei messaggi, ma la \emph{relazione} tra le persone che comunicano.
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}p{0.32\columnwidth}p{0.17\columnwidth}p{0.39\columnwidth}@{}}
 \toprule
-\textbf{Asset} & \textbf{Protetto?} & \textbf{Minaccia} \\
+\textbf{Asset} & \textbf{Protetto dalla E2EE?} & \textbf{Minaccia} \\
 \midrule
-Contenuto & S\`i & Intercettazione \\
+Contenuto & S\`i & Intercettazione (sventata) \\
 Contatti & No & Analisi del grafo \\
 Orari, frequenza & No & Analisi temporale \\
 Posizione & No & Correlazione IP \\
 \bottomrule
 \end{tabular}
-\caption{Propriet\`a garantite dalla E2EE e metadati esposti.}
+\caption{Asset di una conversazione: cosa protegge la E2EE e a quali minacce restano esposti i metadati.}
 \label{tab:crm}
 \end{table}
 
 \subsection{Che cosa resta visibile}
 
-Anche con il protocollo descritto nei capitoli precedenti, l'infrastruttura
-e chi la osserva possono vedere:
+Anche con il protocollo descritto nei capitoli precedenti, in un servizio di
+messaggistica tipico l'infrastruttura e chi la osserva possono vedere i dati
+elencati sotto. Quanti di questi siano davvero raccolti dipende dal
+servizio: Signal, come si vedrà, ne nasconde o ne scarta una parte.
 
 \begin{itemize}
   \item \textbf{identificativi}: numero di telefono (o altro identificatore
@@ -56,7 +56,7 @@ a elaborazione automatica su larga scala. Messi insieme, rivelano molto.
 Uno studio dell'Universit\`a di Stanford sui soli metadati telefonici ha
 mostrato che \`e possibile inferire informazioni sensibili, come condizioni
 di salute o convinzioni personali, dai numeri chiamati e dalla loro
-frequenza. Il grafo dei contatti rivela inoltre chi
+frequenza~\cite{mayer2016metadata}. Il grafo dei contatti rivela inoltre chi
 conosce chi, e un cambiamento improvviso dei pattern di comunicazione pu\`o
 segnalare eventi della vita di una persona. Il peso di questa informazione
 \`e riconosciuto anche in ambito operativo: l'ex direttore di NSA e CIA
@@ -84,9 +84,12 @@ arriva la connessione. L'IP non coincide con l'identit\`a dell'account, ma
 rivela la posizione approssimativa e, incrociato con altri dati, pu\`o
 ricondurre allo stesso utente. Uno studio accademico ha infatti mostrato
 che un server malevolo in grado di correlare il traffico pu\`o ricostruire
-in parte chi comunica con chi. Dal 2024 \`e inoltre possibile usare un
+in parte chi comunica con chi~\cite{martiny2021sealed}. Anche i gruppi sono
+protetti: il server conserva l'elenco dei membri solo in forma
+cifrata~\cite{signalprivategroups}. Dal 2024 \`e inoltre possibile usare un
 nome utente al posto del numero di telefono come identificativo visibile
-agli altri~\cite{signalusernames}.
+agli altri, anche se il numero resta necessario per
+registrarsi~\cite{signalusernames}.
 
 \paragraph{WhatsApp.}
 WhatsApp, che usa lo stesso protocollo~\cite{whatsappwhitepaper}, appartiene a Meta
@@ -109,11 +112,11 @@ metadati~\cite{propublica2021}.
 \midrule
 Gestore & Non profit & Meta \\
 Contenuto & E2EE & E2EE \\
-Mittente al server & Nascosto & Visibile \\
+Mittente al server & Nascosto & Visibile$^{*}$ \\
 Dati raccolti & Minimi & Estesi \\
-Identificativo & Numero o username & Numero \\
+Identificativo visibile & Numero o username & Numero \\
 \bottomrule
 \end{tabular}
-\caption{Confronto sintetico sul trattamento dei metadati.}
+\caption{Confronto sintetico sul trattamento dei metadati. $^{*}$Per quanto documentato pubblicamente.}
 \label{tab:metadati}
 \end{table}
