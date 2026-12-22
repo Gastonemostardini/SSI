@@ -2,37 +2,20 @@
 
 \subsection{I rischi introdotti dalla soluzione}
 
-Il crypto-shredding risolve il problema dei dati personali nei backup, ma
-non elimina il rischio: lo sposta sulle chiavi, da cui ora dipende la
-riservatezza di molti interessati insieme. Seguendo l'approccio del Cyber
-Risk Management, le minacce principali sono le seguenti.
-
+Il crypto-shredding non elimina il rischio: lo sposta sulle chiavi.
+Le minacce principali sono le seguenti.
 \begin{itemize}
-  \item \textbf{Chiave sopravvissuta}: una copia della chiave dimenticata
-        in un backup del KMS, in una cache o in un file di configurazione
-        lascia i dati leggibili, e la cancellazione è solo apparente.
-  \item \textbf{Perdita accidentale}: distruggere la chiave sbagliata, o
-        perderla per un guasto senza copia, rende irrecuperabili dati che
-        andavano conservati.
-  \item \textbf{KMS compromesso}: chi ottiene accesso al KMS, o alla chiave
-        radice nell'HSM, può decifrare molti interessati in una sola volta.
-  \item \textbf{Dati in chiaro fuori perimetro}: copie in chiaro in log,
-        cache, data lake o esportazioni non sono toccate dalla distruzione
-        della chiave.
-  \item \textbf{Granularità sbagliata}: con una chiave per intera tabella o
-        per tenant non si può cancellare un solo interessato senza perdere
-        anche gli altri.
-  \item \textbf{Indebolimento degli algoritmi}: i backup durano anni e
-        un algoritmo oggi sicuro potrebbe essere violato prima della fine
-        della retention. Chi ha copiato oggi un backup cifrato potrebbe
-        quindi leggerlo in futuro, anche senza la chiave~\cite{nist80057}.
+  \item \textbf{Chiave sopravvissuta}: una copia dimenticata in un backup del KMS, in una cache o in un file di configurazione lascia i dati leggibili.
+  \item \textbf{Perdita accidentale}: distruggere la chiave sbagliata, o perderla per un guasto, rende irrecuperabili dati che andavano conservati.
+  \item \textbf{KMS compromesso}: chi accede al KMS, o alla chiave radice nell'HSM, decifra molti interessati in una volta.
+  \item \textbf{Dati in chiaro fuori perimetro}: le copie in log, cache, data lake o esportazioni non sono toccate dalla distruzione della chiave.
+  \item \textbf{Granularità sbagliata}: con una chiave per tabella o per tenant non si può cancellare un solo interessato.
+  \item \textbf{Indebolimento degli algoritmi}: i backup durano anni, e chi copia oggi un backup cifrato potrebbe leggerlo quando l'algoritmo sarà violato, ad esempio con il calcolo quantistico (\emph{harvest now, decrypt later})~\cite{nist80057}.
 \end{itemize}
 
 \subsection{Confronto tra scenari}
 
-La \cref{tab:rischio} confronta tre scenari rispetto al rischio di non
-rispettare il diritto alla cancellazione. La scala è qualitativa: è una
-nostra stima e non una misura. Ogni scenario ha tre campi.
+La \cref{tab:rischio} confronta tre scenari con una scala qualitativa, frutto di una nostra stima.
 
 \begin{table}[ht]
 \centering
@@ -52,30 +35,14 @@ Crypto-shredding & Bassa & Alto & Alto \\
 \label{tab:rischio}
 \end{table}
 
-Senza misure i dati restano nei backup per tutta la retention: la
-violazione è quasi certa, ma non costa nulla. La cancellazione manuale
-richiede di riscrivere i backup, impossibile su quelli immutabili, ed è
-soggetta a errori. Il crypto-shredding è l'unico scenario che abbassa
-davvero la probabilità, perché agisce anche dove la cancellazione manuale
-non arriva, ma l'impatto resta alto: se una chiave va persa o il KMS viene
-violato, il danno ricade su molti interessati insieme. Costa inoltre KMS,
-HSM e personale formato.
+Senza misure i dati restano nei backup per tutta la retention: la violazione è quasi certa, ma non costa nulla.
+La cancellazione manuale è soggetta a errori e non arriva ai backup immutabili.
+Il crypto-shredding è l'unico scenario che abbassa davvero la probabilità, ma l'impatto resta alto, perché un incidente sulle chiavi colpisce molti interessati insieme; i costi sono discussi nella \cref{sec:tradeoff}.
 
 \subsection{Gli impatti}
 
-L'impatto più visibile è quello economico. L'art.~83 del GDPR prevede
-sanzioni fino a 20 milioni di euro o al 4\% del fatturato mondiale annuo
-per la violazione dei diritti degli interessati, tra cui la cancellazione.
-Per i soli obblighi di sicurezza (art.~32) il tetto è di 10 milioni o
-il 2\%~\cite{gdpr}. Una chiave compromessa può inoltre costituire una
-violazione dei dati personali da notificare all'autorità entro 72 ore
-(art.~33), con il danno di reputazione che ne segue.
+L'art.~83 del GDPR prevede sanzioni fino a 20 milioni di euro o al 4\% del fatturato mondiale annuo per la violazione dei diritti degli interessati, e fino a 10 milioni o al 2\% per i soli obblighi di sicurezza~\cite{gdpr}.
+Una chiave compromessa può inoltre costituire una violazione dei dati personali da notificare entro 72 ore (art.~33), con il danno di reputazione che ne segue.
 
-L'impatto opposto, la perdita di dati, è meno evidente. Se una chiave viene
-distrutta per errore, i backup cifrati con essa diventano illeggibili per
-sempre. Il GDPR considera violazione anche la perdita accidentale di dati
-(art.~4, punto 12) e richiede di poterli ripristinare tempestivamente dopo
-un incidente (art.~32). Senza backup, un guasto o un ransomware non si
-supera con un restore: il servizio resta fermo e si possono perdere dati
-che la legge obbliga a conservare, come quelli contabili e fiscali
-(eccezione all'art.~17).
+L'impatto opposto è la perdita di dati: il GDPR considera violazione anche la perdita accidentale (art.~4, punto 12) e chiede di poter ripristinare i dati dopo un incidente (art.~32).
+Con una chiave distrutta per errore i backup cifrati diventano illeggibili per sempre: un guasto o un ransomware non si superano più con un restore, il servizio resta fermo e si possono perdere dati che la legge obbliga a conservare, come quelli contabili e fiscali.
