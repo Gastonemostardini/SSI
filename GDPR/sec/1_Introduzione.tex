@@ -1,36 +1,25 @@
 \section{Introduzione, contesto e asset}\label{sec:Introduzione}
 
-% BOZZA - da rivedere insieme
-
 \subsection{Il problema}
 
-L'articolo~17 del GDPR consente all'interessato di ottenere la cancellazione dei propri dati personali ``senza ingiustificato ritardo'', ad esempio quando non sono più necessari o il consenso è stato revocato~\cite{gdpr}; è uno dei diritti più esercitati dagli utenti~\cite{edpbcef2025}.
+L'articolo~17 del GDPR consente all'interessato di ottenere la cancellazione dei propri dati personali ``senza ingiustificato ritardo''~\cite{gdpr}; è uno dei diritti più esercitati~\cite{edpbcef2025}.
 Un dato personale, però, non si trova in un unico punto: oltre al database di produzione compare in repliche, \emph{snapshot}, log e soprattutto nei \emph{backup}.
-Già adattare al GDPR i database diffusi produce sistemi con prestazioni scarse sulle operazioni richieste dal regolamento~\cite{shastri2020gdprbench}; cancellare un dato da tutte le sue copie è un problema ancora più difficile.
+Già adattare al GDPR i database diffusi produce sistemi con prestazioni scarse~\cite{shastri2020gdprbench}; cancellare un dato da tutte le sue copie è ancora più difficile.
 
 \subsection{Perché la cancellazione classica nei backup non funziona}
 
 I backup nascono per l'opposto della cancellazione: garantire che i dati non vadano persi.
 \begin{itemize}
-  \item \textbf{Nastri e archivi offline}: per eliminare un solo utente bisognerebbe recuperare il supporto, ripristinarlo, modificarlo e riscriverlo; alcuni titolari hanno segnalato alle autorità che spesso non è possibile modificare solo una parte di un backup da conservare per intero~\cite{edpbcef2025}.
-  \item \textbf{Storage WORM} (\emph{write once, read many}): il dato non può essere modificato né cancellato prima della scadenza; in Amazon S3 la modalità \emph{compliance} di Object Lock lo impedisce perfino all'amministratore principale dell'account~\cite{awsobjectlock}.
-  \item \textbf{Backup immutabili}: molti ransomware cercano i backup per cancellarli o cifrarli, perciò la CISA raccomanda copie offline e cifrate, avvertendo però che lo storage immutabile ``non soddisfa i criteri di conformità di alcune normative''~\cite{cisa2023ransomware}.
+  \item \textbf{Nastri e archivi offline}: per eliminare un solo utente bisognerebbe recuperare il supporto, ripristinarlo, modificarlo e riscriverlo, e spesso non si può modificare solo una parte di un backup~\cite{edpbcef2025}.
+  \item \textbf{Storage WORM} (\emph{write once, read many}): il dato non può essere cancellato prima della scadenza; in Amazon S3 la modalità \emph{compliance} di Object Lock lo impedisce perfino all'amministratore~\cite{awsobjectlock}.
+  \item \textbf{Backup immutabili}: i ransomware cercano i backup per cifrarli, perciò la CISA raccomanda copie offline, avvertendo però che lo storage immutabile ``non soddisfa i criteri di conformità di alcune normative''~\cite{cisa2023ransomware}.
 \end{itemize}
-Ne nasce quella che Politou et al.\ chiamano una ``relazione difficile'' tra diritto all'oblio e standard di backup~\cite{politou2018backups}.
-Nell'azione coordinata del 2025 la metà delle autorità che hanno risposto ha segnalato criticità proprio sui backup: molti titolari non hanno procedure specifiche e attendono la scadenza della retention~\cite{edpbcef2025}.
-Il rischio concreto è che un ripristino riporti in vita utenti già cancellati.
-
-Una soluzione proposta è il \emph{crypto-shredding}: cifrare i dati di ogni interessato con una chiave dedicata e, alla richiesta, distruggere solo quella chiave.
-Si basa sul \emph{cryptographic erase}, che il NIST riconosce come tecnica di sanificazione~\cite{nist80088r2}, e sposta il problema dai backup alle chiavi (\cref{sec:CryptoShredding}).
+Ne nasce una ``relazione difficile'' tra diritto all'oblio e standard di backup~\cite{politou2018backups}.
+Nell'azione coordinata del 2025 metà delle autorità ha segnalato criticità proprio sui backup: molti titolari attendono semplicemente la scadenza della retention~\cite{edpbcef2025}.
+La soluzione qui analizzata è il \emph{crypto-shredding} (\cref{sec:CryptoShredding}).
 
 \subsection{Scenario, asset e stakeholder}
 
-Si considera un e-commerce di medie dimensioni con un database replicato di dati dei clienti, backup completi e incrementali con retention lunga e almeno una copia immutabile o offline.
-Gli asset sono:
-\begin{itemize}
-  \item \textbf{dati personali} nel database, nelle repliche e nei log;
-  \item \textbf{backup}, che garantiscono la disponibilità ma conservano anche i dati da cancellare;
-  \item \textbf{chiavi crittografiche}: una chiave persa distrugge dati legittimi, una sopravvissuta annulla la cancellazione;
-  \item \textbf{KMS e HSM}, che gestiscono il ciclo di vita delle chiavi e custodiscono le più critiche~\cite{nist80057}.
-\end{itemize}
+Si considera un e-commerce di medie dimensioni con un database replicato di dati dei clienti, backup completi e incrementali con retention lunga e almeno una copia immutabile.
+Gli asset sono i \textbf{dati personali}, i \textbf{backup} che li conservano, le \textbf{chiavi crittografiche} e i sistemi che le custodiscono.
 Gli stakeholder sono quelli del GDPR~\cite{gdpr}: l'\textbf{interessato}, che chiede la cancellazione; il \textbf{titolare}, che deve eseguirla e dimostrarla; il \textbf{DPO}, che ne sorveglia la conformità; l'\textbf{autorità di controllo}, in Italia il Garante, che riceve i reclami e sanziona.

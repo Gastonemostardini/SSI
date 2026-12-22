@@ -1,23 +1,24 @@
 \section{Requisiti normativi e obiettivi di sicurezza}\label{sec:Requisiti}
-Quattro articoli del GDPR costituiscono il fondamento giuridico e tecnico su cui si basa la tecnica di \textit{crypto-shredding}:
+
+Oltre all'art.~17, tre articoli del GDPR fondano la tecnica~\cite{gdpr}:
 \begin{itemize}
-    \item \textbf{Articolo 5 -- Principi applicabili al trattamento dei dati personali.} Risultano centrali il principio di limitazione della conservazione secondo cui i dati non devono essere mantenuti oltre il tempo necessario a conseguire le finalità per cui sono trattati, e il principio di integrità e riservatezza per cui i dati devono essere protetti da accessi non autorizzati, perdite o distruzioni accidentali tramite misure tecniche adeguate.
-    \item \textbf{Articolo 17 -- Diritto alla cancellazione}, anche detto ``diritto all'oblio''. Riconosce all'interessato il diritto di ottenere dal titolare la cancellazione dei propri dati personali, anche di quelli contenuti in copie di backup.
-    \item \textbf{Articolo 25 -- Privacy by Design \& by Default.} Impone al titolare di integrare le misure di protezione dei dati già nella fase di architettura del sistema.
-    \item \textbf{Articolo 32 -- Sicurezza del trattamento.} Richiede l'adozione di misure tecniche e organizzative adeguate al rischio, citando esplicitamente la cifratura e la capacità di assicurare su base permanente la riservatezza, l'integrità, la disponibilità e la resilienza dei sistemi.
+    \item \textbf{Articolo 5 -- Principi.} I dati non vanno conservati oltre il tempo necessario (limitazione della conservazione) e vanno protetti con misure adeguate (integrità e riservatezza).
+    \item \textbf{Articolo 25 -- Privacy by Design \& by Default.} Le misure di protezione vanno integrate già nell'architettura del sistema.
+    \item \textbf{Articolo 32 -- Sicurezza del trattamento.} Richiede misure adeguate al rischio, citando la cifratura e la capacità di assicurare riservatezza, integrità, disponibilità e resilienza dei sistemi.
 \end{itemize}
 
-L'applicazione del diritto all'oblio agli ambienti di backup genera un conflitto tra le proprietà CIA (\textit{Confidentiality, Integrity, Availability}). Infatti i backup nascono per garantire la disponibilità e la resilienza del sistema, secondo l'articolo 32. Per essere efficaci contro guasti o attacchi ransomware, i backup devono essere immutabili e spesso vengono conservati su supporti di archiviazione a lungo termine. Al contrario, il diritto alla cancellazione tutela la riservatezza, esigendo che il dato sparisca per sempre. Cancellare un singolo record da un backup è complesso e, in alcuni casi, impossibile senza compromettere l'integrità dell'archivio.
+Applicato ai backup, il diritto all'oblio genera un conflitto tra le proprietà CIA (\textit{Confidentiality, Integrity, Availability}).
+I backup garantiscono disponibilità e resilienza, come chiede l'art.~32, e per resistere a guasti e attacchi devono restare integri; il diritto alla cancellazione tutela invece la riservatezza, ed esige che il dato sparisca per sempre.
+Il \textit{crypto-shredding} compone il conflitto lasciando intatto il backup e agendo solo sulla riservatezza del singolo dato.
 
-Il \textit{crypto-shredding} nasce proprio per risolvere questo conflitto. Mantiene intatta l'immutabilità fisica del backup, salvaguardando disponibilità e integrità, ma distruggendo la chiave di decifratura associata ai dati dell'utente rende quel dato crittograficamente illeggibile, soddisfacendo la riservatezza.
+Il diritto alla cancellazione, inoltre, non è assoluto: l'art.~17(3) lo esclude, ad esempio, quando esiste un obbligo legale di conservazione o i dati servono alla difesa di un diritto in giudizio.
+I dati vanno quindi compartimentati, e le chiavi gestite in modo granulare.
 
-Inoltre, secondo il paragrafo 3 dell'Articolo 17, il diritto alla cancellazione non è assoluto. Ci sono delle eccezioni in cui il titolare ha il diritto di non cancellare i dati. Ad esempio, nel caso di adempimento di un obbligo legale di conservazione o l'accertamento, l'esercizio o la difesa di un diritto in sede giudiziaria. Questo impone la compartimentazione dei dati e la gestione granulare delle chiavi crittografiche.
-
-Alla luce di quanto detto finora, il \textit{crypto-shredding} deve soddisfare una serie di requisiti:
+Ne derivano cinque requisiti:
 \begin{enumerate}
-    \item \textbf{Granularità della cancellazione.} Il sistema deve consentire la revoca e la distruzione selettiva dei dati di un singolo interessato.
-    \item \textbf{Gestione delle eccezioni legali.} L'architettura deve separare logicamente e crittograficamente i dati soggetti a cancellazione immediata da quelli vincolati a obblighi di conservazione legale.
-    \item \textbf{Irreversibilità effettiva.} La distruzione della chiave crittografica deve essere permanente e propagata a ogni copia.
-    \item \textbf{Preservazione dell'integrità e della disponibilità dei backup.} Le procedure di cancellazione non devono alterare i file di backup fisici né invalidare i meccanismi di verifica d'integrità, garantendo la piena funzionalità del \textit{disaster recovery} per tutti i dati non cancellati.
-    \item \textbf{Rendicontazione.} Ogni operazione di distruzione della chiave deve essere registrata così da poter dimostrare la conformità alle autorità di controllo o all'interessato.
+    \item \textbf{Granularità.} Si devono poter distruggere i dati di un singolo interessato.
+    \item \textbf{Eccezioni legali.} I dati da cancellare vanno separati, anche crittograficamente, da quelli soggetti a obblighi di conservazione.
+    \item \textbf{Irreversibilità.} La distruzione deve essere permanente e propagata a ogni copia.
+    \item \textbf{Integrità e disponibilità dei backup.} La cancellazione non deve alterare i file di backup né il \textit{disaster recovery} dei dati non cancellati.
+    \item \textbf{Rendicontazione.} Ogni distruzione va registrata per dimostrare la conformità all'autorità di controllo o all'interessato.
 \end{enumerate}

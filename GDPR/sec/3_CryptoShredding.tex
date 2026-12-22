@@ -1,296 +1,50 @@
 \section{Il funzionamento del crypto-shredding}\label{sec:CryptoShredding}
 
-Il \textit{crypto-shredding} è una tecnica di cancellazione dei dati
-basata sulla distruzione delle chiavi crittografiche necessarie per
-accedere alle informazioni. Il suo principio fondamentale consiste
-nel rendere i dati permanentemente illeggibili senza dover eliminare
-fisicamente tutte le copie che li contengono. Questo aspetto risulta
-particolarmente importante nei sistemi che utilizzano backup,
-repliche e archivi immutabili, nei quali la rimozione diretta di
-singoli dati può essere complessa o non immediatamente realizzabile.
+Il \textit{crypto-shredding} cancella i dati distruggendo le chiavi crittografiche necessarie per leggerli, anziché eliminare fisicamente ogni copia.
+I dati vengono cifrati fin dall'inizio; alla richiesta di cancellazione il testo cifrato resta dov'è, ma non è più decifrabile.
 
-Il meccanismo si basa sulla cifratura preventiva dei dati personali
-e sulla gestione controllata delle relative chiavi. Quando viene
-richiesta la cancellazione delle informazioni associate a un
-interessato, il sistema interviene sulle chiavi che ne consentono
-la decifratura. Se la distruzione viene eseguita correttamente e
-non rimangono copie recuperabili delle chiavi, i dati cifrati
-possono continuare a essere presenti nei sistemi di archiviazione,
-ma non risultano più accessibili attraverso le normali operazioni
-di decifratura.
+\subsection{Una chiave per ogni interessato}
 
-\subsection{Una chiave per ogni interessato e cifratura prima del backup}
-
-Un requisito fondamentale per applicare il crypto-shredding in modo
-selettivo consiste nell'associare a ogni interessato una chiave
-crittografica dedicata, oppure un insieme di chiavi la cui gestione
-sia riconducibile in modo univoco a quell'interessato. In questo
-modo è possibile intervenire sui dati di una singola persona senza
-compromettere l'accessibilità delle informazioni appartenenti ad
-altri soggetti.
-
-Indicando con $D_i$ l'insieme dei dati personali relativi
-all'interessato $i$ e con $K_i$ la relativa chiave di cifratura,
-il processo può essere rappresentato attraverso la seguente
-espressione:
-
+A ogni interessato $i$ è associata una chiave dedicata $K_i$, con cui si cifrano i suoi dati $D_i$:
 \[
-C_i = \operatorname{Enc}_{K_i}(D_i)
+C_i = \operatorname{Enc}_{K_i}(D_i), \qquad D_i = \operatorname{Dec}_{K_i}(C_i).
 \]
-
-dove $C_i$ rappresenta il contenuto cifrato prodotto
-dall'operazione di cifratura. Per recuperare il dato originale
-è necessario disporre della chiave corrispondente:
-
-\[
-D_i = \operatorname{Dec}_{K_i}(C_i)
-\]
-
-La separazione delle chiavi tra i diversi interessati permette
-quindi di realizzare una cancellazione selettiva: eliminando
-la chiave $K_i$, il sistema rende inaccessibili i dati cifrati
-associati a essa, senza dover eliminare le chiavi utilizzate
-per gli altri utenti.
-
-Un aspetto essenziale è che la cifratura deve avvenire
-\textbf{prima della creazione dei backup}. Se i dati vengono
-copiati negli archivi di sicurezza quando sono ancora in chiaro,
-la successiva distruzione della chiave non produce alcun effetto
-su tali copie. Al contrario, cifrando le informazioni prima
-dell'archiviazione, anche le copie contenute nei backup risultano
-protette dalla stessa logica crittografica.
-
-Per ottenere questo risultato, il sistema deve assicurare che
-tutte le copie dei dati siano cifrate e che le chiavi non vengano
-memorizzate insieme ai dati in una forma che ne consenta il
-recupero non autorizzato. È inoltre opportuno utilizzare
-algoritmi di cifratura autenticata, come AES-GCM, che permettono
-di proteggere sia la riservatezza sia l'integrità delle
-informazioni. La scelta dell'algoritmo deve comunque essere
-accompagnata da una corretta gestione dei parametri crittografici,
-come i nonce, e delle chiavi utilizzate.
+Eliminando $K_i$ diventano inaccessibili solo i dati di quell'interessato.
+La cifratura deve avvenire \textbf{prima della creazione dei backup}: sulle copie salvate in chiaro la distruzione della chiave non ha alcun effetto.
+Le chiavi, inoltre, non vanno mai memorizzate insieme ai dati.
+È opportuno usare una cifratura autenticata, come AES-GCM, che protegge sia la riservatezza sia l'integrità, curando anche la gestione dei parametri crittografici come i \emph{nonce}.
 
 \subsection{Gerarchia delle chiavi: DEK, KEK, KMS e HSM}
 
-Nelle implementazioni reali, la gestione delle chiavi può
-diventare complessa, soprattutto quando il volume dei dati e
-il numero di interessati sono elevati. Per questo motivo viene
-spesso adottata una struttura gerarchica, nota come
-\textit{Envelope Encryption}, che separa la cifratura dei dati
-dalla protezione delle chiavi utilizzate.
-
-Questa struttura si basa principalmente su due tipologie di chiavi:
-
+Con molti interessati la gestione delle chiavi si organizza in gerarchia (\textit{envelope encryption}):
 \begin{itemize}
-    \item \textbf{DEK (Data Encryption Key):} è la chiave
-    utilizzata per cifrare direttamente i dati personali.
-    Può essere associata a un singolo interessato o a una
-    specifica unità di dati, in base alla granularità scelta
-    nell'architettura.
-
-    \item \textbf{KEK (Key Encryption Key):} è la chiave
-    utilizzata per cifrare e proteggere le DEK. In questo modo
-    le chiavi che proteggono i dati possono essere conservate
-    in forma cifrata, senza dover essere memorizzate
-    permanentemente in chiaro.
+    \item la \textbf{DEK} (\textit{Data Encryption Key}) cifra direttamente i dati;
+    \item la \textbf{KEK} (\textit{Key Encryption Key}) cifra le DEK, che possono così essere conservate accanto ai dati.
 \end{itemize}
+Per leggere un dato il sistema usa la KEK per recuperare la DEK, e la DEK per decifrare.
+La separazione riduce l'esposizione delle chiavi che proteggono i dati e rende più semplice ruotarle.
 
-Il funzionamento dell'Envelope Encryption prevede che una DEK
-venga generata e utilizzata per cifrare i dati. Successivamente,
-la stessa DEK viene protetta mediante una KEK. Quando è
-necessario accedere alle informazioni, il sistema utilizza la
-KEK per recuperare la DEK e quest'ultima per decifrare i dati.
+Per il crypto-shredding la gerarchia va progettata con attenzione: una KEK condivisa non basta, perché le DEK cifrate finiscono nei backup e restano recuperabili finché la KEK esiste.
+Eliminare una DEK dalla memoria, in quel caso, non cancella nulla.
+Serve una chiave di protezione distinta per ciascun interessato, la cui distruzione renda irrecuperabili tutte le sue DEK.
 
-Questa separazione consente di gestire le chiavi con maggiore
-flessibilità e di ridurre l'esposizione delle chiavi di cifratura
-dei dati. Tuttavia, nel contesto del crypto-shredding, la
-gerarchia deve essere progettata con particolare attenzione.
-Se una DEK viene semplicemente eliminata dalla memoria, ma
-una sua copia cifrata rimane in un backup ed è ancora possibile
-decifrarla tramite una KEK disponibile, il dato può essere
-recuperato. La cancellazione non sarebbe quindi effettiva.
+Il ciclo di vita delle chiavi (generazione, distribuzione, conservazione, rotazione e distruzione) è affidato a un \textit{Key Management System} (KMS), che controlla gli accessi e registra le operazioni in un punto centralizzato.
+Le chiavi più critiche sono custodite in un \textit{Hardware Security Module} (HSM), un dispositivo hardware che esegue le operazioni crittografiche in un ambiente dedicato e impedisce di estrarre le chiavi.
+I due componenti non sono equivalenti: il KMS gestisce il ciclo di vita, l'HSM offre l'ambiente protetto.
 
-Per consentire una distruzione selettiva, l'architettura deve
-fare in modo che la perdita della chiave associata
-all'interessato impedisca il recupero di tutte le relative
-DEK. Una possibile soluzione consiste nell'utilizzare chiavi
-di protezione distinte per ciascun interessato, oppure un
-meccanismo di gestione che renda definitivamente indisponibile
-la chiave necessaria a recuperare le DEK individuali. Una KEK
-condivisa, infatti, non è sufficiente se le DEK cifrate
-continuano a essere conservate nei backup e possono ancora
-essere recuperate tramite tale chiave.
+\subsection{Il flusso}
 
-La gestione dell'intero ciclo di vita delle chiavi è affidata
-generalmente a un \textit{Key Management System} (KMS).
-Questo componente si occupa della generazione, distribuzione,
-conservazione, rotazione e distruzione delle chiavi. Il KMS
-permette inoltre di controllare gli accessi e di registrare
-le operazioni effettuate, offrendo un punto centralizzato
-per la gestione delle operazioni crittografiche.
+Il processo si divide in cinque fasi, ciascuna da progettare in modo coerente con le precedenti.
 
-A supporto del KMS possono essere utilizzati gli
-\textit{Hardware Security Module} (HSM), dispositivi hardware
-progettati per proteggere le chiavi e svolgere operazioni
-crittografiche in un ambiente dedicato. Gli HSM riducono
-l'esposizione delle chiavi e possono impedire che esse vengano
-estratte direttamente dal dispositivo. È importante precisare
-che KMS e HSM non sono equivalenti: il primo gestisce il ciclo
-di vita delle chiavi, mentre il secondo fornisce un ambiente
-hardware protetto per la loro conservazione e il loro utilizzo.
-
-Nel crypto-shredding, la combinazione di questi componenti
-permette di controllare in modo centralizzato le chiavi e
-di eseguire le operazioni di distruzione. Affinché il processo
-sia efficace, devono però essere considerate anche eventuali
-copie presenti nei sistemi di replica, nei backup del KMS
-e negli ambienti di disaster recovery.
-
-\subsection{Il flusso completo del crypto-shredding}
-
-Il processo di crypto-shredding può essere suddiviso in cinque
-fasi principali: scrittura dei dati, creazione dei backup,
-ricezione della richiesta di cancellazione, distruzione delle
-chiavi e ripristino dei sistemi. Ogni fase deve essere progettata
-in modo coerente con le precedenti, affinché la cancellazione
-mantenga la propria efficacia anche nel tempo.
-
-\paragraph{1. Scrittura e cifratura dei dati.}
-
-Quando un interessato fornisce i propri dati personali,
-il sistema li acquisisce e li associa alla relativa chiave
-crittografica. Prima che le informazioni vengano salvate
-in modo persistente, esse vengono cifrate mediante la DEK
-assegnata. Il dato in chiaro viene quindi sostituito, negli
-archivi destinati alla conservazione, dalla sua versione
-cifrata.
-
-In questa fase è importante che il sistema mantenga una
-corretta associazione tra i dati e le chiavi utilizzate,
-senza esporre queste ultime nei log applicativi o in altre
-aree non protette. La gestione delle chiavi deve inoltre
-consentire di individuare tutte le informazioni che dipendono
-da una determinata chiave, così da rendere possibile una
-cancellazione selettiva.
-
-\paragraph{2. Creazione e conservazione dei backup.}
-
-Una volta cifrati, i dati possono essere trasferiti nei
-sistemi di backup e nelle eventuali repliche. In questo
-modo anche le copie di sicurezza contengono informazioni
-cifrate e non dati personali direttamente leggibili.
-
-La separazione tra dati e chiavi è particolarmente importante:
-i backup devono conservare il contenuto cifrato, mentre
-le chiavi devono essere gestite attraverso sistemi dedicati.
-Inoltre, la progettazione deve considerare tutte le copie
-delle chiavi, comprese quelle utilizzate per la continuità
-operativa e il ripristino in caso di guasto. La presenza
-di una copia recuperabile della chiave potrebbe infatti
-annullare l'effetto della successiva operazione di
-crypto-shredding.
-
-\paragraph{3. Ricezione della richiesta di cancellazione.}
-
-Quando il sistema riceve una richiesta di cancellazione
-relativa a un interessato, deve innanzitutto individuare
-i dati e le chiavi a essi associati. Questa operazione
-richiede la presenza di un meccanismo di tracciamento
-che permetta di ricostruire la relazione tra interessato,
-informazioni conservate e chiavi crittografiche.
-
-Una volta individuate le chiavi interessate, il sistema
-può avviare la procedura di distruzione attraverso il KMS.
-È necessario verificare che la chiave selezionata non
-sia utilizzata anche per cifrare dati appartenenti ad
-altri interessati: in caso contrario, la sua eliminazione
-potrebbe rendere inaccessibili anche informazioni che
-devono essere conservate.
-
-\paragraph{4. Distruzione delle chiavi.}
-
-La fase centrale del crypto-shredding consiste nella
-distruzione della chiave necessaria per recuperare i dati.
-Il KMS esegue l'operazione prevista dall'architettura,
-rendendo la chiave non più disponibile per le successive
-operazioni di decifratura.
-
-La distruzione deve riguardare tutte le copie che
-potrebbero consentire il recupero della chiave, incluse
-quelle eventualmente presenti in sistemi di replica,
-backup del KMS, archivi di disaster recovery o altre
-forme di conservazione. Nel caso dell'Envelope Encryption,
-non è sufficiente eliminare una DEK dalla memoria se
-una sua versione cifrata può ancora essere recuperata
-e decifrata tramite una KEK disponibile.
-
-Di conseguenza, il sistema deve essere progettato affinché
-la distruzione della chiave di protezione individuale
-renda irrecuperabili anche le DEK da essa protette.
-Solo in queste condizioni i dati cifrati possono essere
-considerati non più accessibili attraverso il processo
-di decifratura previsto.
-
-\paragraph{5. Restore e prevenzione del ripristino dei dati.}
-
-Un'ultima fase riguarda il ripristino dei sistemi a partire
-da un backup precedente alla richiesta di cancellazione.
-Anche se le chiavi sono state distrutte, il backup potrebbe
-contenere ancora le copie cifrate dei dati dell'interessato.
-
-Per evitare che un ripristino reintroduca informazioni
-già sottoposte a cancellazione, il processo di restore
-deve prevedere una verifica delle richieste di cancellazione
-già eseguite. A tale scopo può essere mantenuto un registro
-separato, protetto e minimizzato, contenente le informazioni
-strettamente necessarie a impedire il ripristino dei dati
-interessati.
-
-Durante il ripristino, il sistema consulta tale registro
-e applica nuovamente le regole di cancellazione, evitando
-che i dati precedentemente resi inaccessibili tornino
-disponibili. Questo passaggio è fondamentale perché la
-sola distruzione delle chiavi non impedisce che un vecchio
-backup venga ripristinato all'interno di un ambiente
-operativo senza le opportune verifiche.
-
+\begin{enumerate}
+    \item \textbf{Scrittura.} I dati sono cifrati con la DEK dell'interessato prima di essere salvati in modo persistente. Il sistema tiene traccia di quali dati dipendono da quale chiave e non espone le chiavi nei log applicativi.
+    \item \textbf{Backup.} Nelle copie di sicurezza e nelle repliche finisce solo testo cifrato; le chiavi sono gestite da sistemi dedicati, comprese le copie tenute per la continuità operativa.
+    \item \textbf{Richiesta.} Un meccanismo di tracciamento ricostruisce la relazione tra interessato, dati e chiavi; prima di procedere si verifica che la chiave non protegga dati altrui.
+    \item \textbf{Distruzione.} Il KMS elimina la chiave e tutte le sue copie, incluse quelle nei sistemi di replica e di \emph{disaster recovery}: solo allora i dati cifrati sono davvero inaccessibili.
+    \item \textbf{Restore.} Un ripristino successivo non deve riportare in vita i dati cancellati (\cref{sec:restore}).
+\end{enumerate}
 
 \subsection{Riferimenti agli standard NIST}
 
-Il funzionamento del crypto-shredding trova un riferimento
-importante nelle pubblicazioni del \textit{National Institute
-of Standards and Technology} (NIST), in particolare nei
-documenti SP 800-88 e SP 800-57.
-
-Il documento \textit{NIST SP 800-88 Rev. 2},
-\textit{Guidelines for Media Sanitization}, affronta il tema
-della sanitizzazione dei supporti di memorizzazione e descrive
-il \textit{Cryptographic Erase} come una tecnica basata sulla
-cancellazione delle chiavi crittografiche necessarie per
-accedere ai dati. Il principio è rendere il contenuto
-irrecuperabile attraverso la distruzione delle chiavi,
-anziché procedere necessariamente alla sovrascrittura
-o alla rimozione fisica di ogni copia presente sul supporto
-\cite{nist80088r2}.
-
-Il documento \textit{NIST SP 800-57 Part 1 Rev. 5},
-\textit{Recommendation for Key Management: Part 1 -- General},
-fornisce invece indicazioni sulla gestione delle chiavi
-crittografiche durante il loro ciclo di vita. Vengono
-considerati aspetti quali la generazione, la protezione,
-la distribuzione, la conservazione e la distruzione delle
-chiavi. Tali indicazioni sono rilevanti per progettare
-un sistema di crypto-shredding in cui le chiavi siano
-protette e la loro eliminazione possa essere gestita
-in modo controllato \cite{nist80057}.
-
-Questi standard forniscono quindi un riferimento tecnico
-per la sanitizzazione crittografica e per la gestione
-sicura delle chiavi. È tuttavia importante distinguere
-il Cryptographic Erase descritto dal NIST dalla sua
-applicazione alla cancellazione selettiva dei dati di
-un singolo interessato: quest'ultima richiede una
-specifica progettazione dell'architettura, affinché
-la distruzione di una chiave non comprometta dati
-appartenenti ad altri soggetti e non rimangano copie
-recuperabili delle chiavi eliminate.
+Il NIST SP~800-88 descrive il \textit{Cryptographic Erase} come tecnica di sanificazione dei supporti basata sulla cancellazione delle chiavi~\cite{nist80088r2}; il NIST SP~800-57 fornisce le indicazioni sulla gestione delle chiavi lungo il loro ciclo di vita~\cite{nist80057}.
+Il \textit{Cryptographic Erase} riguarda però un intero supporto: la cancellazione selettiva di un solo interessato richiede l'architettura descritta sopra.
