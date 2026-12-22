@@ -1,3 +1,53 @@
 \section{Strategie, buone pratiche e conclusioni}\label{sec:Strategie}
 
-\TODO{Strategie, buone pratiche e conclusioni}
+\subsection{Il trattamento del rischio}
+
+I rischi della \cref{sec:Rischi} non si eliminano: si riducono con tre misure che si sostengono a vicenda.
+\begin{itemize}
+  \item \textbf{Privacy by design}: la cancellazione va prevista nel progetto, non aggiunta dopo~\cite[art.~25]{gdpr}.
+        Si cifra per interessato fin dalla prima scrittura e si censiscono tutte le copie del dato; l'EDPB chiede di stabilire quali dati e per quanto tempo servano in backup e log, e di sorvegliare flussi e copie ``temporanee''~\cite[par.~82]{edpbdpbd}.
+  \item \textbf{Gestione delle chiavi}: ogni chiave ha un proprietario, una scadenza e una voce in un inventario~\cite[\S 9.2.1]{nist80057}.
+        Alla distruzione vanno eliminate tutte le copie, comprese quelle nei backup del KMS~\cite[\S 8.3.4]{nist80057}: il NIST avverte che il \emph{cryptographic erase} non è affidabile se le chiavi sono state salvate altrove senza controllo~\cite[\S 3.2]{nist80088r2}.
+  \item \textbf{Separazione dei ruoli}: chi amministra i backup non deve poter leggere le chiavi, e chi gestisce il KMS non deve poter leggere i dati.
+        Le operazioni irreversibili, come la distruzione, richiedono due persone; le chiavi radice si dividono in quote affidate a soggetti diversi (\emph{split knowledge})~\cite{nist80057}.
+\end{itemize}
+
+\subsection{Il log della distruzione come prova}
+
+Il titolare non deve solo cancellare: deve poterlo dimostrare~\cite[art.~5(2)]{gdpr}.
+L'EDPB raccomanda di verificare che la cancellazione sia avvenuta e di saperla provare~\cite[\S 4.2.6]{edpbcef2025}.
+Nel crypto-shredding la prova è il registro delle distruzioni: identificativo della chiave, data e ora, richiesta che l'ha originata, operatori coinvolti ed esito della verifica.
+È l'equivalente del certificato di sanificazione previsto dal NIST~\cite[\S 4.6]{nist80088r2} e rientra negli eventi di gestione delle chiavi da sottoporre ad audit~\cite[\S 9.4]{nist80057}.
+Il registro deve essere protetto da modifiche e non deve contenere né la chiave né dati personali in chiaro, altrimenti diventa esso stesso un dato da cancellare.
+
+\subsection{La procedura di restore}
+
+Un ripristino riporta il sistema a un istante passato, quando gli utenti poi cancellati esistevano ancora.
+Poiché modificare i backup non è sempre consigliabile, l'EDPB chiede procedure per tenere traccia delle richieste di cancellazione e riapplicarle sui sistemi ripristinati~\cite[\S 4.2.6]{edpbcef2025}.
+La procedura ha quindi tre passi obbligati:
+\begin{enumerate}
+  \item ripristinare i dati \emph{senza} ripristinare le chiavi distrutte: il backup del KMS non deve mai sovrascrivere il registro delle distruzioni;
+  \item rieseguire, prima di riaprire il servizio, tutte le cancellazioni successive alla data del backup;
+  \item verificare a campione che i dati degli interessati cancellati siano illeggibili, e provare l'intera procedura periodicamente~\cite[art.~32(1)(d)]{gdpr}.
+\end{enumerate}
+
+\subsection{Il rischio residuo accettato}
+
+Anche con queste misure resta un rischio che il titolare deve conoscere, documentare e accettare esplicitamente:
+\begin{itemize}
+  \item il testo cifrato sopravvive: se in futuro l'algoritmo fosse violato, ad esempio con il calcolo quantistico, i dati tornerebbero leggibili~\cite[\S 3.2]{nist80088r2};
+  \item le copie in chiaro mai censite restano fuori dal meccanismo;
+  \item l'errore umano può distruggere la chiave sbagliata, senza rimedio;
+  \item nessuna autorità equipara in generale la chiave distrutta alla cancellazione (\cref{sec:giuridica}).
+\end{itemize}
+L'accettazione non è definitiva: le misure vanno riesaminate e aggiornate nel tempo~\cite[art.~24(1)]{gdpr}, a partire dalla robustezza degli algoritmi lungo tutta la retention.
+
+\subsection{Conclusioni}
+
+Il crypto-shredding non cancella i dati: li rende illeggibili.
+Così compone il conflitto descritto nella \cref{sec:Requisiti}: i backup restano immutabili e disponibili, mentre i dati del singolo interessato diventano inaccessibili in tutte le copie, comprese quelle che per progetto non si possono modificare.
+Non elimina però il rischio, lo sposta (\cref{sec:Rischi}): la difficoltà di cancellare da molti backup diventa la difficoltà di gestire bene le chiavi.
+La probabilità di violare l'art.~17 scende, ma l'impatto resta alto e il costo cresce: una chiave sopravvissuta annulla la cancellazione; una chiave persa distrugge dati legittimi.
+Sul piano giuridico la questione resta aperta (\cref{sec:giuridica}): nessuna autorità equipara in generale la chiave distrutta alla cancellazione, ma nessuna la esclude.
+È una misura da valutare caso per caso, e non riguarda i dati che la legge impone di conservare~\cite[art.~17(3)]{gdpr}.
+Perché sia difendibile non basta quindi la crittografia, serve ciò che la circonda: una chiave per interessato e la cifratura prima del backup (\cref{sec:CryptoShredding}), ruoli separati, un registro che dimostra la distruzione e un restore che non la annulla.
