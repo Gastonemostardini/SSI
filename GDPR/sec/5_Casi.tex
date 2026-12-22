@@ -1,3 +1,99 @@
 \section{Casi reali, limiti e questione giuridica}\label{sec:Casi}
 
-\TODO{Casi reali, limiti e questione giuridica}
+Su questa base si può affrontare la domanda decisiva: se distruggere la chiave basti, per il GDPR, a dire che il dato è stato cancellato.
+
+\subsection{Che cos'è il crypto-shredding}\label{sec:definizioni}
+
+\emph{Cifrare} un dato significa trasformarlo, con una \emph{chiave} (una lunga sequenza di bit), in un \emph{testo cifrato} illeggibile: senza la chiave giusta il dato originale non si recupera.
+Il \emph{crypto-shredding} (letteralmente ``triturazione crittografica'') consiste nel cifrare i dati fin dall'inizio e, quando vanno cancellati, distruggere la chiave anziché i dati.
+Il testo cifrato resta dov'è, ma diventa inutilizzabile, come una cassaforte di cui sia stata buttata l'unica chiave.
+La tecnica è utile dove cancellare fisicamente è difficile: nei backup, nei registri che per progetto non si possono modificare e nelle memorie flash.
+Perché funzioni serve una chiave distinta per ogni interessato (o per ogni gruppo di dati), così da poter distruggere quella di una persona senza toccare le altre.
+Spesso le chiavi sono organizzate in gerarchia: una chiave di cifratura dei dati (DEK) è a sua volta protetta da una chiave principale (KEK), custodita in un servizio dedicato, il \emph{Key Management Service} (KMS).
+Un dato \emph{pseudonimizzato} è infine un dato che non si può attribuire a una persona senza un'informazione aggiuntiva tenuta a parte; la chiave di decifratura è un esempio di tale informazione.
+
+\subsection{Deutsche Wohnen: l'archivio che non sa cancellare}\label{sec:deutschewohnen}
+
+Il 30 ottobre 2019 il Garante per la protezione dei dati di Berlino ha sanzionato con circa 14,5 milioni di euro la società immobiliare Deutsche Wohnen SE.
+Nelle ispezioni del 2017 e del 2019 l'autorità aveva rilevato che i dati personali degli inquilini erano conservati in un archivio privo della possibilità di eliminare i dati non più necessari.
+La violazione riguardava gli artt.~5 e 25(1) GDPR, e un adeguamento era già stato raccomandato nel 2017~\cite{edpbdw}.
+Il caso è istruttivo perché la colpa non è un singolo dato non cancellato, ma una scelta di progetto: un sistema nato senza un percorso di cancellazione.
+Ne discende che anche un archivio immutabile o un backup privo di meccanismi di eliminazione rischia lo stesso rilievo.
+
+Il procedimento ha avuto sviluppi rilevanti.
+Nel 2023 la Corte di giustizia (causa C-807/21) ha chiarito che la sanzione presuppone una violazione dolosa o colposa e che non esiste responsabilità oggettiva~\cite{orrickdw,curiadw}.
+Nel giugno 2026 il Landgericht Berlin I ha ridotto la sanzione a 900\,000 euro, secondo quanto riferito dallo studio legale che assiste la società~\cite{lathamdw}.
+
+\subsection{iPhone: cancellare distruggendo le chiavi}\label{sec:iphone}
+
+Sui dispositivi Apple ogni file è protetto da una chiave propria, a sua volta custodita tramite una chiave di classe~\cite{appledp}.
+La funzione ``Cancella contenuto e impostazioni'' distrugge le chiavi conservate nella \emph{Effaceable Storage}, un'area di memoria dedicata alle chiavi e cancellabile in modo sicuro, e rende i dati inaccessibili in senso crittografico~\cite{appleerase}.
+Non serve riscrivere la memoria flash: basta eliminare pochi byte di chiave.
+È l'esempio più maturo di \emph{crypto-shredding}, ma ha condizioni favorevoli che altrove mancano: la gerarchia delle chiavi è progettata per questo scopo, e chi cancella è il proprietario del dispositivo, non un titolare del trattamento che debba dimostrare a un'autorità l'avvenuta cancellazione.
+
+\subsection{Event sourcing con Kafka}\label{sec:kafka}
+
+Kafka è un sistema che registra i messaggi in un \emph{log}, un registro ordinato.
+Per costruzione il log è \emph{append-only}: si può solo aggiungere, mai modificare.
+Nell'\emph{event sourcing} lo stato di un'applicazione si ricostruisce rileggendo la sequenza degli eventi registrati, quindi il log è la fonte di verità e cancellare un evento contraddice il modello.
+Le strade sono due.
+La prima è intervenire sul log con la \emph{compattazione}, che conserva solo l'ultimo messaggio per ogni chiave, e con i \emph{tombstone}, messaggi a valore nullo che segnalano l'eliminazione di quel dato, accettando però di rinunciare all'immutabilità~\cite{lebrero}.
+La seconda è il crypto-shredding: ogni messaggio viene cifrato con una chiave per utente, custodita in un topic compattato, e per ``dimenticare'' l'utente si elimina la chiave, lasciando i dati nel log intatti ma illeggibili~\cite{confluentforget}.
+Il vantaggio è che l'effetto raggiunge tutte le copie del messaggio, comprese repliche e backup~\cite{confluentsummit}.
+Vale però una condizione: anche il topic delle chiavi viene replicato e salvato, e un backup che ripristinasse la chiave annullerebbe la cancellazione.
+
+\subsection{Una chiave distrutta vale come cancellazione?}\label{sec:giuridica}
+
+L'art.~17 GDPR impone di cancellare i dati ``senza ingiustificato ritardo'' al ricorrere di determinati presupposti, ma non definisce che cosa significhi cancellare.
+Finché la chiave esiste, il dato cifrato è un dato pseudonimizzato, cioè riconducibile a una persona con informazioni aggiuntive, e per l'EDPB resta dato personale anche se le informazioni aggiuntive sono in mano a un altro soggetto~\cite{edpbpseud}.
+La domanda è quindi che cosa accada quando la chiave non esiste più.
+
+A favore del crypto-shredding gioca la giurisprudenza recente.
+Nella sentenza EDPS contro SRB (causa C-413/23 P, 4 settembre 2025) la Corte ha affermato un approccio relativo: l'identificabilità si valuta nel contesto, considerando i mezzi ragionevolmente utilizzabili, e un dato pseudonimizzato non è automaticamente personale per ogni soggetto che lo tratta~\cite{cjeusrb,jonesday}.
+Se nessuno può ragionevolmente decifrare, il testo cifrato potrebbe uscire dal perimetro del GDPR.
+
+Le autorità, però, sono caute.
+Le linee guida EDPB 02/2025 sulla blockchain, nella versione definitiva del 7 luglio 2026, ribadiscono che il dato cifrato è ancora dato personale.
+Dopo la distruzione della chiave esso diventa inintelligibile, ma solo finché l'algoritmo non viene violato e la chiave non risulta compromessa; lo stesso vale per un \emph{hash} (un'impronta a lunghezza fissa, non invertibile) di cui si elimini la chiave o il \emph{salt}, un valore casuale aggiunto prima del calcolo.
+Quando la cancellazione non è possibile, i dati vanno resi effettivamente anonimi e i dati esterni alla catena che permettono l'identificazione vanno cancellati, e l'impossibilità tecnica non giustifica l'inadempimento~\cite{edpbbc}.
+Le linee guida non affermano mai che distruggere la chiave equivalga a cancellare, e riguardano la blockchain: estenderle a Kafka o ai backup è un'interpretazione per analogia.
+Già nel 2018 la CNIL aveva scritto che soluzioni come cifratura, impegno crittografico o hash con chiave ``méritent d'être évaluées'', perché non producono effetti identici alla cancellazione ma permettono di avvicinarsi a quanto richiesto dal GDPR~\cite{cnilbc}.
+
+Sui backup l'ICO britannico (che applica il UK GDPR) ammette che i dati possano restare nelle copie fino alla sovrascrittura, purché siano resi ``beyond use'' (inutilizzabili, senza intenzione di riaccedervi) e l'interessato ne sia informato con chiarezza~\cite{icoerasure}.
+L'azione coordinata dell'EDPB sul diritto alla cancellazione, a cui nel 2025 hanno partecipato 32 autorità (rapporto del 10 febbraio 2026), mostra che molti titolari si affidano alla sovrascrittura o a tempi di conservazione dei backup molto variabili.
+Il rapporto osserva che modificare i backup non è sempre consigliabile e suggerisce di registrare le richieste per riapplicarle dopo un ripristino; ritiene insufficienti pseudonimizzazione e mascheramento semplici e non menziona la cancellazione crittografica~\cite{edpbcef}.
+In Italia il Garante, nel provvedimento del 12 marzo 2026 nei confronti di ITAS Mutua, ha stabilito che la conservazione dei backup di posta non era adeguatamente descritta nell'informativa e non poteva essere giustificata dalla sola esigenza di preservare il patrimonio informativo~\cite{garanteitas}.
+
+In sintesi, nessuna fonte consultata equipara in generale la chiave distrutta alla cancellazione, ma nessuna la esclude: è una misura da valutare caso per caso.
+Perché sia difendibile servono almeno: un algoritmo robusto; una chiave per interessato, distrutta in modo irreversibile anche in copie e backup; l'assenza di copie in chiaro o di dati derivati; la documentazione dell'avvenuta distruzione.
+Resta un rischio residuo, perché un testo cifrato conservato oggi potrebbe essere decifrato in futuro con un attacco \emph{harvest now, decrypt later}: copiare oggi i dati cifrati per decifrarli quando la tecnologia, per esempio il calcolo quantistico, o una falla lo permetterà.
+Infine, il crypto-shredding non serve quando la legge impone di conservare i dati (art.~17(3) GDPR).
+
+\subsection{Trade-off}\label{sec:tradeoff}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.25\columnwidth}p{0.63\columnwidth}@{}}
+\toprule
+\textbf{Aspetto} & \textbf{Costo} \\
+\midrule
+Complessità & Una chiave per interessato, gerarchia di chiavi, ciclo di vita, backup separati, prova della distruzione \\
+Prestazioni & Decifratura a ogni lettura; dati cifrati non indicizzabili né aggregabili senza decifrarli \\
+Sistemi legacy & Cifratura per campo difficile da aggiungere; copie in chiaro in log, cache e indici restano fuori \\
+Fornitore cloud & Tempi di distruzione e fiducia nel KMS dipendono dal fornitore \\
+\bottomrule
+\end{tabular}
+\caption{Costi del crypto-shredding.}
+\label{tab:tradeoff}
+\end{table}
+
+La \tablename~\ref{tab:tradeoff} riassume i costi principali.
+Sulla complessità pesa anche l'irreversibilità: una chiave distrutta per errore significa dati persi per sempre, e occorre sapere in ogni momento quali dati appartengono a quale interessato.
+Nei sistemi legacy, infine, il meccanismo protegge solo ciò che è stato cifrato: un dato copiato in chiaro in un log o in un indice di ricerca non viene toccato dalla distruzione della chiave.
+
+La dipendenza dal fornitore cloud è concreta.
+In AWS KMS l'eliminazione di una chiave richiede un periodo di attesa obbligatorio da 7 a 30 giorni (30 di default), durante il quale la cancellazione può essere annullata, e dopo la scadenza i dati cifrati con quella chiave non sono più recuperabili~\cite{awskms}.
+Se una richiesta va evasa ``senza ingiustificato ritardo'', questo intervallo va documentato e motivato; nel frattempo la chiave in attesa di eliminazione non può più essere usata per operazioni crittografiche, il che rende i dati già inaccessibili.
+Vi è poi la dipendenza dall'infrastruttura di chiavi del fornitore, che il titolare deve poter verificare e, volendo, abbandonare.
